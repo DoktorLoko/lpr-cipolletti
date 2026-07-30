@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mapa estado cámaras LPR - Cipolletti</title>
+  <link rel="preconnect" href="https://unpkg.com">
+  <link rel="preconnect" href="https://tile.openstreetmap.org">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIINfQ3ynhZB+qfMZ6peJXCD0vW2ZzbgpI0=" crossorigin="">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+  <style>
+    :root {
+      --bg: #f3f6f9;
+      --panel: #ffffff;
+      --text: #16202a;
+      --muted: #617181;
+      --border: #dbe3ea;
+      --green: #18864b;
+      --amber: #d48600;
+      --red: #c0392b;
+      --gray: #687582;
+      --blue: #1769aa;
+      --shadow: 0 8px 24px rgba(21, 35, 48, .10);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--text); background: var(--bg); }
+    body { padding: 18px; }
+    .shell { max-width: 1500px; margin: 0 auto; }
+    .topbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; margin-bottom: 14px; }
+    h1 { margin: 0 0 5px; font-size: clamp(24px, 3vw, 36px); line-height: 1.1; }
+    .subtitle { color: var(--muted); margin: 0; font-size: 14px; }
+    .source { color: var(--muted); font-size: 12px; text-align: right; max-width: 360px; }
+    .metrics { display: grid; grid-template-columns: repeat(5, minmax(130px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .metric { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; box-shadow: 0 2px 8px rgba(21,35,48,.04); }
+    .metric-label { color: var(--muted); font-size: 12px; margin-bottom: 4px; }
+    .metric-value { font-size: 27px; font-weight: 750; letter-spacing: -.03em; }
+    .metric.operativa .metric-value { color: var(--green); }
+    .metric.incompleta .metric-value { color: var(--amber); }
+    .metric.fuera .metric-value { color: var(--red); }
+    .metric.porhacer .metric-value { color: var(--gray); }
+    .controls { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 12px; display: grid; grid-template-columns: minmax(220px, 2fr) repeat(2, minmax(150px, 1fr)) auto auto; gap: 10px; align-items: end; margin-bottom: 12px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 650; }
+    input, select, button { font: inherit; }
+    input, select { width: 100%; border: 1px solid var(--border); border-radius: 10px; background: #fff; color: var(--text); padding: 10px 11px; min-height: 42px; }
+    input:focus, select:focus, button:focus-visible { outline: 3px solid rgba(23,105,170,.18); outline-offset: 1px; border-color: var(--blue); }
+    button { border: 1px solid var(--border); border-radius: 10px; background: #fff; padding: 10px 13px; min-height: 42px; cursor: pointer; font-weight: 650; color: var(--text); }
+    button:hover { background: #f6f8fa; }
+    button.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+    button.primary:hover { filter: brightness(.94); }
+    .content { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 12px; align-items: stretch; }
+    .map-wrap { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; min-height: 650px; box-shadow: var(--shadow); position: relative; }
+    #map { width: 100%; height: 650px; background: #dfe8ee; }
+    .map-error { display: none; position: absolute; inset: 20px; z-index: 999; background: rgba(255,255,255,.94); border: 1px solid var(--border); border-radius: 14px; padding: 20px; align-items: center; justify-content: center; text-align: center; color: var(--muted); }
+    .side { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; min-height: 650px; box-shadow: var(--shadow); display: flex; flex-direction: column; }
+    .side-head { padding: 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .side-title { font-weight: 750; }
+    .side-count { color: var(--muted); font-size: 13px; }
+    .list { overflow-y: auto; max-height: 594px; }
+    .item { padding: 12px 14px; border-bottom: 1px solid #edf1f4; cursor: pointer; }
+    .item:hover { background: #f7f9fb; }
+    .item.no-coords { cursor: default; background: #fafbfc; }
+    .item-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 5px; }
+    .item-id { font-weight: 800; }
+    .item-location { font-size: 13px; line-height: 1.35; }
+    .item-meta { color: var(--muted); font-size: 12px; margin-top: 5px; }
+    .badge { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 11px; font-weight: 800; border-radius: 999px; padding: 5px 8px; color: #fff; }
+    .badge::before { content: ""; width: 7px; height: 7px; border-radius: 999px; background: currentColor; opacity: .7; }
+    .badge-operativa { background: var(--green); }
+    .badge-incompleta { background: var(--amber); }
+    .badge-fuera { background: var(--red); }
+    .badge-porhacer { background: var(--gray); }
+    .legend { position: absolute; left: 12px; bottom: 12px; z-index: 500; background: rgba(255,255,255,.95); border: 1px solid var(--border); border-radius: 12px; padding: 9px 11px; box-shadow: 0 4px 14px rgba(20,30,40,.12); font-size: 12px; }
+    .legend-row { display: flex; align-items: center; gap: 7px; margin: 5px 0; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot.operativa { background: var(--green); } .dot.incompleta { background: var(--amber); } .dot.fuera { background: var(--red); } .dot.porhacer { background: var(--gray); }
+    .marker-pin { width: 22px; height: 22px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); border: 2px solid #fff; box-shadow: 0 2px 7px rgba(0,0,0,.32); }
+    .marker-pin span { display: block; width: 6px; height: 6px; margin: 6px; background: #fff; border-radius: 50%; }
+    .marker-operativa { background: var(--green); } .marker-incompleta { background: var(--amber); } .marker-fuera { background: var(--red); } .marker-porhacer { background: var(--gray); }
+    .popup h3 { margin: 0 0 4px; font-size: 17px; }
+    .popup .loc { margin-bottom: 9px; line-height: 1.35; }
+    .popup .status { margin-bottom: 10px; }
+    .components { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; margin: 8px 0; }
+    .component { border: 1px solid var(--border); border-radius: 8px; padding: 6px 7px; font-size: 12px; display: flex; justify-content: space-between; gap: 8px; }
+    .yes { color: var(--green); font-weight: 800; } .no { color: var(--red); font-weight: 800; } .unknown { color: var(--gray); font-weight: 800; }
+    .note { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); color: #44515d; font-size: 12px; line-height: 1.4; }
+    .empty { padding: 30px 18px; text-align: center; color: var(--muted); }
+    .footnote { margin-top: 12px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    @media (max-width: 1050px) {
+      .metrics { grid-template-columns: repeat(3, 1fr); }
+      .controls { grid-template-columns: 1fr 1fr; }
+      .content { grid-template-columns: 1fr; }
+      .side { min-height: 0; }
+      .list { max-height: 430px; }
+    }
+    @media (max-width: 640px) {
+      body { padding: 10px; }
+      .topbar { display: block; }
+      .source { text-align: left; margin-top: 8px; }
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+      .controls { grid-template-columns: 1fr; }
+      #map, .map-wrap { height: 520px; min-height: 520px; }
+      .legend { max-width: calc(100% - 24px); }
+    }
+    @media print {
+      body { padding: 0; background: #fff; }
+      .controls, .side, .leaflet-control-zoom, .leaflet-control-attribution { display: none !important; }
+      .content { display: block; }
+      .map-wrap, #map { height: 720px; min-height: 720px; box-shadow: none; }
+      .metrics { grid-template-columns: repeat(5, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <div>
+        <h1>Estado de cámaras de seguridad – Cipolletti</h1>
+        <p class="subtitle">Mapa interactivo elaborado a partir del inventario general de cámaras y la segunda etapa.</p>
+      </div>
+      <div class="source">Fuente: “LISTADO CAMARAS DE SEGURIDAD PROVINCIA ACTUALIZADO”. Clasificación automática según componentes y observaciones de la planilla. Actualización de fuente: 27/07/2026.</div>
+    </div>
+
+    <section class="metrics" aria-label="Resumen de estados">
+      <div class="metric"><div class="metric-label">Puntos totales</div><div id="metric-total" class="metric-value">56</div></div>
+      <div class="metric operativa"><div class="metric-label">Operativos</div><div id="metric-operativa" class="metric-value">20</div></div>
+      <div class="metric incompleta"><div class="metric-label">En curso / incompletos</div><div id="metric-incompleta" class="metric-value">26</div></div>
+      <div class="metric fuera"><div class="metric-label">Fuera de servicio</div><div id="metric-fuera" class="metric-value">8</div></div>
+      <div class="metric porhacer"><div class="metric-label">Por hacer</div><div id="metric-porhacer" class="metric-value">2</div></div>
+    </section>
+
+    <section class="controls" aria-label="Filtros del mapa">
+      <div>
+        <label for="search">Buscar por ID, ubicación u observación</label>
+        <input id="search" type="search" placeholder="Ej.: LPR, Ruta 22, sin conectividad">
+      </div>
+      <div>
+        <label for="status-filter">Estado</label>
+        <select id="status-filter">
+          <option value="">Todos los estados</option>
+          <option>Operativa</option>
+          <option>En curso / incompleta</option>
+          <option>Fuera de servicio</option>
+          <option>Por hacer</option>
+        </select>
+      </div>
+      <div>
+        <label for="stage-filter">Etapa</label>
+        <select id="stage-filter">
+          <option value="">Todas las etapas</option>
+          <option>Existente</option>
+          <option>Nueva</option>
+          <option>2da Etapa</option>
+        </select>
+      </div>
+      <button id="reset" type="button">Restablecer</button>
+      <button id="print" type="button" class="primary">Imprimir / PDF</button>
+    </section>
+
+    <div class="content">
+      <section class="map-wrap" aria-label="Mapa de cámaras">
+        <div id="map"></div>
+        <div id="map-error" class="map-error">No se pudo cargar el mapa base. Verificá la conexión a Internet y volvé a abrir el archivo.</div>
+        <div class="legend" aria-label="Leyenda">
+          <strong>Estado</strong>
+          <div class="legend-row"><span class="dot operativa"></span> Operativa</div>
+          <div class="legend-row"><span class="dot incompleta"></span> En curso / incompleta</div>
+          <div class="legend-row"><span class="dot fuera"></span> Fuera de servicio</div>
+          <div class="legend-row"><span class="dot porhacer"></span> Por hacer</div>
+        </div>
+      </section>
+
+      <aside class="side" aria-label="Listado de puntos">
+        <div class="side-head">
+          <div class="side-title">Puntos filtrados</div>
+          <div id="side-count" class="side-count"></div>
+        </div>
+        <div id="point-list" class="list"></div>
+      </aside>
+    </div>
+
+    <div class="footnote">Los puntos sin coordenadas aparecen en el listado lateral con la indicación “sin coordenadas”. En caso de contradicción entre los indicadores SI/NO y las observaciones, la clasificación prioriza menciones explícitas como “fuera de servicio”, “retirada” o “por hacer”.</div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <script>
+    const records = [{"id":"99","ubicacion":"GRAL ROCA Y MIGUEL ANGEL MUÑOZ","detalle":"Nueva C66","poste":"SI","caja":"SI","energia":"SI","conectividad":"SI","camara":"SI","tipo":"1 domo","observaciones":"CAJA-ENERGIA-CONECTIVIDAD-CAMARA","lat":-38.93945,"lon":-67.99493,"etapa":"Nueva","estado":"Operativa","faltan":[],"coordenadas":true},{"id":"104","ubicacion":"25 DE MAYO E HIPOLITO IRIGOYEN","detalle":"Nueva","poste":"SI","caja":"SI","energia":"SI","conectividad":"SI","camara":"SI","tipo":"2 fijas","observaciones":"CAJA-ENERGIA-CONECTIVIDAD-CAMARA","lat":-38.937239,"lon":-67.999918,"etapa":"Nueva","estado":"Operativa","faltan":[],"coordenadas":true},{"id":"105","ubicacion":"HIPOLITO IRIGOYEN Y SARMIENTO","detalle":"Nueva","poste":"SI","caja":"SI","energia":"SI","conectividad":"SI","camara":"SI","tipo":"2 fijas","observaciones":"CAJA-ENERGIA-CONECTIVIDAD-CAMARA","lat":-38.93866,"lon":-67.99311,"etapa":"Nueva","estado":"Operativa","faltan":[],"coordenadas":true},{"id":"102","ubicacion":"RUTA 22 Y AV. LUIS TOSCHI","detalle":"Nueva","poste":"SI","caja":"SI","energia":"NO","conectividad":"NO","camara":"NO","tipo":"2 fijas","observaciones":"INSTALR POSTE · Poste chocado y torcido, no es factible","lat":-38.95142,"lon":-67.99291,"etapa":"Nueva","estado":"En curso / incompleta","faltan":["Energía","Conectividad","Cámara"],"coordenadas":true},{"id":"126","ubicacion":"LOS PINOS Y AGUEDO MEDELA","detalle":"Nueva","poste":"SI","caja":"SI","energia":"SI","conectividad":"SI","camara":"SI","tipo":"2 fijas","observaciones":"CAJA-ENERGIA-CONECTIVIDAD-CAMARA · Discrepancia entre direccion y coordenadas. Son 2 ubicaciones","lat":-38.946433,"lon":-67.995282,"etapa":"Nueva","estado":"Operativa","faltan":[],"coordenadas":true},{"id":"130","ubicacion":"PASO DE LOS LIBRES Y LOS COIHUES","detalle":"Nueva","poste":"NO","caja":"NO","energia":"NO","conectividad":"NO","camara":"NO","tipo":"2 fijas","observaciones":"INSTALAR POSTE · No se encuentra el poste","lat":-38.950381,"lon":-67.984836,"etapa":"Nueva","estado":"Por hacer","faltan":["Poste","Caja","Energía","Conectividad","Cámara"],"coordenadas":true},{"id":"128","ubicacion":"PASO DE LOS LIBRES Y LOS ARROYANES","detalle":"Nueva","poste":"SI","caja":"SI","energia":"NO","conectividad":"NO","camara":"NO","tipo":"2 fijas","observaciones":"CAJA-ENERGIA-CONECTIVIDAD-CAMARA · Discrepancia entre direccion y coordenadas. Son 2 ubicaciones","lat":-38.951615,"lon":-67.985237,"etapa":"Nueva","estado":"En curso / incompleta","faltan":["Energía","Conectividad","Cámara"],"coordenadas":true},{"id":"131","ubicacion":"AV GRAL PAZ Y PASO DE LOS LIBRES","detalle":"Nueva","poste":"SI","caja":"SI","energia":"SI","conectividad":"SI","camara":"SI","tipo":"2 fijas","observaciones":"CAJA-ENERGIA-CONECTIVIDAD-CAMARA","lat":-38.94498,"lon":-67.98304,"etapa":"Nueva","estado":"Operativa","faltan":[],"coordenadas":true},{"id":"110","ubicacion":"AV ARTURO ILLIA Y PRIMEROS POBLADORES","detalle":"Nueva","poste":"SI","caja":"SI","energia":"SI","conectividad":"SI","camara":"SI","tipo":"2 fijas","observaciones":"CAJA-ENERGIA-CONECTIVIDAD-CAMARA","lat":-38.91685,"lon":-67.98507,"etapa":"Nueva","estado":"Operativa","faltan":[],"coordenadas":true},{"id":"96","ubicacion":"SANTA CRUZ Y BUENOS AIRES","detalle":"Nueva","poste":"SI","caja":"SI","energia":"SI","conectividad":"SI","camara":"SI","tipo":"1 domo","observaciones":"CAJA-ENERGIA-CONECTIVIDAD-CAMARA","lat":-38.9259,"lon":-68.00454,"etapa":"Nueva","estado":"Operativa","faltan":[],"coordenadas":true},{"id":"109","ubicacion":"COLOMBIA Y PRIMEROS POBLADORES","detalle":"Nueva","poste":"SI","caja":"SI","energia":"SI","conectividad":"SI","camara":"SI","tipo":"2 fijas + 1 domo","observaciones":"CAJA-ENERGIA-CONECTIVIDAD-CAMARA","lat":-38.926779,"lon":-67.984911,"etapa":"Nueva","estado":"Operativa","faltan":[],"coordenadas":true},{"id":"108","ubicacion":"BOLIVIA Y PRIMEROS POBLADORES","detalle":"Nueva","poste":"SI","caja":"SI","energia":"SI","conectividad":"SI","camara":"SI","tipo":"2 fijas + 1 domo","observaciones":"CAJA-ENERGIA-CONECTIVIDAD-CAMARA","lat":-38.93142,"lon":-67.98487,"etapa":"Nueva","estado":"Operativa","faltan":[],"coordenadas":true},{"id":"C01","ubicacion":"Ruta Nº 22 & Paso de los Libres","detalle":"C01. AP Dañado/Pasar a Fibra","poste":"SI","caja":"SI","energia":"SI","conectividad":"SI","camara":"NO","tipo":"DOMO","observaciones":"SIN CONECTIVIDAD · RADIO ENLACE","lat":-38.955267,"lon":-67.98639,"etapa":"Existente","estado":"En curso / incompleta","faltan":["Cámara"],"coordenadas":true},{"id":"C02","ubicacion":"Caminera Puente Cipolletti – Neuquén","detalle":"Actualmente domo C02 funcionando","poste":"SI","caja":"SI","energia":"SI","conectividad":"SI","camara":"SI","tipo":"DOMO","observaciones":"PASAR A FIBRA · RADIO ENLACE","lat":-38.94711,"lon":-68.01814,"etapa":"Existente","estado":"Operativa","faltan":[],"coordenadas":true},{"id":"C02.1","ubicacion":"Caminera Puente Cipolletti – Neuquén","detalle":"Actualmente fija C02.1 funcionando","poste":"SI","caja":"SI","energia":"SI","conectividad":"SI","camara":"SI","tipo":"FIJA","observaciones":"PASAR A FIBRA · RADIO ENLACE","lat":-38.9475558,"lon":-68.0182947,"etapa":"Existente","estado":"Operativa","faltan":[],"coordenadas":true},{"id":"C03","ubicacion":"Caminera Puente Cipolletti – Neuquén","detalle":"Actualmente fija C02.2 funcionando","poste":"SI","caja":"SI","energia":"SI","conectividad":"SI","camara":"SI","tipo":"FIJA","observaciones":"PASAR A FIBRA · RADIO ENLACE","lat":-38.9474682,"lon":-68.0182786,"etapa":"Existente","estado":"Operativa","faltan":[],"coordenadas":true},{"id":"C04","ubicacion":"Brentana y Vélez Sarsfield","detalle":"Quemada y retirada. Dentro del plan de las 180: AP dañado","poste":"SI","caja":"SI","energia":"SI","conectividad":"NO","camara":"NO","tipo":"DOMO","observaciones":"SIN CONECTIVIDAD · RADIO ENLACE","lat":-38.943407,"lon":-67.9905127,"etapa":"Existente","estado":"Fuera de servicio","faltan":["Conectividad","Cámara"],"coordenadas":true},{"id":"C05","ubicacion":"Ruta 65 y Circunvalación","detalle":"C05. Se retiró el poste y equipos por obras","poste":"NO","caja":"NO","energia":"NO","conectividad":"NO","camara":"NO","tipo":"FIJA","observaciones":"RETIRADA POSTE · RADIO ENLACE","lat":-38.9470305,"lon":-67.973094,"etapa":"Existente","estado":"Fuera de servicio","faltan":["Poste","Caja","Energía","Conectividad","Cámara"],"coordenadas":true},{"id":"C05.1","ubicacion":"Ruta 65 y Circunvalación","detalle":"C05.1. Se retiró el poste y equipos por obras","poste":"NO","caja":"NO","energia":"NO","conectividad":"NO","camara":"NO","tipo":"FIJA","observaciones":"RETIRADA POSTE · RADIO ENLACE","lat":-38.9470305,"lon":-67.973094,"etapa":"Existente","estado":"Fuera de servicio","faltan":["Poste","Caja","Energía","Conectividad","Cámara"],"coordenadas":true},{"id":"C06","ubicacion":"Moreno y San Luis","detalle":"C06. Quemada y retirada. Proyeccion colocacion 2 camaras fijas de la C30 de las 180","poste":"SI","caja":"NO","energia":"NO","conectividad":"NO","camara":"NO","tipo":"DOMO","observaciones":"FUERA DE SERVICIO · RADIO ENLACE","lat":-38.9321939,"lon":-68.007479,"etapa":"Existente","estado":"Fuera de servicio","faltan":["Caja","Energía","Conectividad","Cámara"],"coordenadas":true},{"id":"C15","ubicacion":"Estrada y Esquiú","detalle":"C15. Quemada y retirada","poste":"SI","caja":"NO","energia":"NO","conectividad":"NO","camara":"NO","tipo":"DOMO","observaciones":"SIN ENERGIA - SIN CONECTIVIDAD · RADIO ENLACE","lat":-38.92164,"lon":-67.98216,"etapa":"Existente","estado":"Fuera de servicio","faltan":["Caja","Energía","Conectividad","Cámara"],"coordenadas":true},{"id":"C17","ubicacion":"Circunvalación y Domingo Savio","detalle":"C17. Para colocar 2 fijas plan 180","poste":"SI","caja":"NO","energia":"NO","conectividad":"NO","camara":"NO","tipo":"DOMO","observaciones":"SIN ENERGIA - SIN CONECTIVIDAD","lat":-38.9206037,"lon":-67.9726973,"etapa":"Existente","estado":"En curso / incompleta","faltan":["Caja","Energía","Conectividad","Cámara"],"coordenadas":true},{"id":"C68.1","ubicacion":"Maipú y Los Colihues","detalle":"Actualmente fija C68.1 Funcionando","poste":"SI","caja":"SI","energia":"SI","conectividad":"SI","camara":"SI","tipo":"FIJA","observaciones":"FUNCIONANDO","lat":null,"lon":null,"etapa":"Existente","estado":"Operativa","faltan":[],"coordenadas":false},{"id":"C68.2","ubicacion":"Maipú y Los Colihues","detalle":"Actualmente fija C68.2 Funcionando","poste":"SI","caja":"SI","energia":"SI","conectividad":"SI","camara":"SI","tipo":"FIJA","observaciones":"FUNCIONANDO · FIBRA OPTICA (VALLENET)","lat":null,"lon":null,"etapa":"Existente","estado":"Operativa","faltan":[],"coordenadas":false},{"id":"C30","ubicacion":"Ruta 22 y Julio Salto","detalle":"Actualmente domo C30. Funcionando","poste":"SI","caja":"SI","energia":"SI","conectividad":"SI","camara":"SI","tipo":"FIJA","observaciones":"FUNCIONANDO · FIBRA OPTICA (VALLENET)","lat":null,"lon":null,"etapa":"Existente","estado":"Operativa","faltan":[],"coordenadas":false},{"id":"C33","ubicacion":"Arturo Illia y Río Negro","detalle":"C33. 2 camaras a colocar ticket 130592","poste":"SI","caja":"SI","energia":"SI","conectividad":"SI","camara":"SI","tipo":"FIJAS","observaciones":"SIN CONECTIVIDAD · FIBRA OPTICA (VALLENET)","lat":-38.9167973,"lon":-67.9759714,"etapa":"Existente","estado":"Operativa","faltan":[],"coordenadas":true},{"id":"C37","ubicacion":"San Luis y Santa Cruz","detalle":"C37. Se retiró el poste y equipos por obras","poste":"NO","caja":"NO","energia":"NO","conectividad":"NO","camara":"NO","tipo":"DOMO","observaciones":"RETIRADA POSTE · FIBRA OPTICA (VALLENET)","lat":-38.9260962,"lon":-68.0078201,"etapa":"Existente","estado":"Fuera de servicio","faltan":["Poste","Caja","Energía","Conectividad","Cámara"],"coordenadas":true},{"id":"C38","ubicacion":"España y Urquiza","detalle":"Actualmente domo C45. Funcionando, sin señal a verificar por altec","poste":"SI","caja":"SI","energia":"SI","conectividad":"NO","camara":"SI","tipo":"DOMO","observaciones":"SIN CONECTIVIDAD","lat":-38.9338275,"lon":-67.9945514,"etapa":"Existente","estado":"En curso / incompleta","faltan":["Conectividad"],"coordenadas":true},{"id":"C48","ubicacion":"Maestro Espinoza y Mosconi","detalle":"Dijeron que estaba sin energia pero la LPR esta funcionando en esa ubicación. A verificar por altec","poste":"SI","caja":"SI","energia":"SI","conectividad":"NO","camara":"SI","tipo":"DOMO","observaciones":"SIN ENERGIA · FIBRA OPTICA (VALLENET)","lat":-38.9397447,"lon":-67.9663094,"etapa":"Existente","estado":"En curso / incompleta","faltan":["Conectividad"],"coordenadas":true},{"id":"LPR1","ubicacion":"Maestro Espinoza y Mosconi","detalle":"Funcionando LPR","poste":"SI","caja":"SI","energia":"SI","conectividad":"SI","camara":"SI","tipo":"FIJA","observaciones":"SIN CONECTIVIDAD","lat":-38.9397447,"lon":-67.9663094,"etapa":"Existente","estado":"Operativa","faltan":[],"coordenadas":true},{"id":"C53","ubicacion":"Pastor Bowdler y Fachuco","detalle":"Energizada","poste":"SI","caja":"SI","energia":"SI","conectividad":"NO","camara":"NO","tipo":"DOMO","observaciones":"No funciona el testigo pero tiene energía","lat":-38.9248582,"lon":-67.9777231,"etapa":"Existente","estado":"En curso / incompleta","faltan":["Conectividad","Cámara"],"coordenadas":true},{"id":"C69.1","ubicacion":"O’Higgins y Bolívar","detalle":"Actualmente C69.1 Funcionando","poste":"SI","caja":"SI","energia":"SI","conectividad":"SI","camara":"SI","tipo":"FIJA","observaciones":"FUNCIONANDO","lat":null,"lon":null,"etapa":"Existente","estado":"Operativa","faltan":[],"coordenadas":false},{"id":"C69.2","ubicacion":"O’Higgins y Bolívar","detalle":"Actualmente C69.2 Funcionando","poste":"SI","caja":"SI","energia":"SI","conectividad":"SI","camara":"SI","tipo":"FIJA","observaciones":"FUNCIONANDO","lat":null,"lon":null,"etapa":"Existente","estado":"Operativa","faltan":[],"coordenadas":false},{"id":"LPR3","ubicacion":"Tercer Puente","detalle":"cortaron cable red (altec), sin señal","poste":"SI","caja":"SI","energia":"SI","conectividad":"NO","camara":"NO","tipo":"FIJA","observaciones":"SIN CONECTIVIDAD · FIBRA OPTICA (VALLENET)","lat":null,"lon":null,"etapa":"Existente","estado":"En curso / incompleta","faltan":["Conectividad","Cámara"],"coordenadas":false},{"id":"C59","ubicacion":"Irigoyen y Puerto Belgrano","detalle":"Sin energia","poste":"SI","caja":"SI","energia":"SI","conectividad":"NO","camara":"NO","tipo":"DOMO","observaciones":"SIN CONECTIVIDAD","lat":-38.9403247,"lon":-67.9851384,"etapa":"Existente","estado":"En curso / incompleta","faltan":["Conectividad","Cámara"],"coordenadas":true},{"id":"C64","ubicacion":"Ruta 65 y Maipú","detalle":"Quemada y retirada. 2 camaras a colocar ticket 130592","poste":"SI","caja":"SI","energia":"SI","conectividad":"SI","camara":"SI","tipo":"DOMO","observaciones":"FUERA DE SERVICIO","lat":-38.9443014,"lon":-67.9865983,"etapa":"Existente","estado":"Fuera de servicio","faltan":[],"coordenadas":true},{"id":"C67","ubicacion":"Menguelle y Tte. Ibáñez","detalle":"C67 es nueva","poste":"NO","caja":"NO","energia":"NO","conectividad":"NO","camara":"NO","tipo":"","observaciones":"FUERA DE SERVICIO","lat":null,"lon":null,"etapa":"Nueva","estado":"Fuera de servicio","faltan":["Poste","Caja","Energía","Conectividad","Cámara"],"coordenadas":false},{"id":"C68","ubicacion":"Roca y Muñoz","detalle":"C66 es nueva. Se repite arriba","poste":"SI","caja":"SI","energia":"SI","conectividad":"SI","camara":"SI","tipo":"","observaciones":"FUNCIONANDO","lat":-38.93945,"lon":-67.99493,"etapa":"Nueva","estado":"Operativa","faltan":[],"coordenadas":true},{"id":"94","ubicacion":"RUTA NACIONAL 151 Y AV. MARIANO MORENO","detalle":"Nueva - 2da Etapa (En Curso)","poste":"SI","caja":"SI","energia":"NO","conectividad":"NO","camara":"NO","tipo":"2 fijas","observaciones":"Energía, Fibra, Estado general · FIBRA PENDIENTE · Poste para instalación de caja estanco y 3 cámaras fijas","lat":-38.9324550744142,"lon":-68.0125756777063,"etapa":"2da Etapa","estado":"En curso / incompleta","faltan":["Energía","Conectividad","Cámara"],"coordenadas":true},{"id":"95","ubicacion":"J.j. pazos y alfonsina storni","detalle":"Nueva - 2da Etapa (En Curso)","poste":"SI","caja":"SI","energia":"NO","conectividad":"NO","camara":"NO","tipo":"2 fijas","observaciones":"Energía, Fibra, Estado general · FIBRA PENDIENTE · Caja y camara en poste de iluminaria","lat":-38.92915,"lon":-68.00991,"etapa":"2da Etapa","estado":"En curso / incompleta","faltan":["Energía","Conectividad","Cámara"],"coordenadas":true},{"id":"97","ubicacion":"LEANDRO ALEM Y SARMIENTO","detalle":"Nueva - 2da Etapa (En Curso)","poste":"SI","caja":"SI","energia":"NO","conectividad":"NO","camara":"NO","tipo":"1 domo","observaciones":"Energía, Fibra, Estado general · FIBRA PENDIENTE · Caja estanco en poste de iluminaria con 2 camaras fijas en el mismo poste","lat":-38.9365191141721,"lon":-67.9925367236137,"etapa":"2da Etapa","estado":"En curso / incompleta","faltan":["Energía","Conectividad","Cámara"],"coordenadas":true},{"id":"98","ubicacion":"LEANDRO ALEM Y uruguay","detalle":"Nueva - 2da Etapa (En Curso)","poste":"SI","caja":"SI","energia":"NO","conectividad":"NO","camara":"NO","tipo":"1 domo","observaciones":"Energía, Fibra, Estado general · FIBRA PENDIENTE · Caja estanco en poste de iluminaria y 2 camaras fijas en el mismo poste","lat":-38.9385011064433,"lon":-67.9830631613731,"etapa":"2da Etapa","estado":"En curso / incompleta","faltan":["Energía","Conectividad","Cámara"],"coordenadas":true},{"id":"100","ubicacion":"HIPOLITO YRIGOYEN Y LIBERTAD","detalle":"Nueva - 2da Etapa (En Curso)","poste":"SI","caja":"SI","energia":"NO","conectividad":"NO","camara":"NO","tipo":"1 domo","observaciones":"Energía, Fibra, Estado general · FIBRA PENDIENTE · Caja en poste de iluminaria con 1 camara fija en el mismo poste\n1 camara fija en el poste cruzando en diagonal","lat":-38.9398,"lon":-67.98776,"etapa":"2da Etapa","estado":"En curso / incompleta","faltan":["Energía","Conectividad","Cámara"],"coordenadas":true},{"id":"101","ubicacion":"GENERAL ROCA Y BRENTANA","detalle":"Nueva - 2da Etapa (En Curso)","poste":"SI","caja":"SI","energia":"NO","conectividad":"NO","camara":"NO","tipo":"1 domo","observaciones":"Energía, Fibra, Estado general · FIBRA PENDIENTE · Caja estanco en poste de luminaria, con cámara fija en mismo poste y otra cámara fija en poste luminaria cruzando la calle","lat":-38.9405,"lon":-67.98953,"etapa":"2da Etapa","estado":"En curso / incompleta","faltan":["Energía","Conectividad","Cámara"],"coordenadas":true},{"id":"103","ubicacion":"AV. MENGUELLE Y AV. GENERAL FERNANDEZ ORO","detalle":"Nueva - 2da Etapa (En Curso)","poste":"SI","caja":"SI","energia":"NO","conectividad":"NO","camara":"NO","tipo":"2 fijas","observaciones":"Energía, Fibra, Estado general · FIBRA PENDIENTE","lat":-38.9401262987685,"lon":-68.0024635791778,"etapa":"2da Etapa","estado":"En curso / incompleta","faltan":["Energía","Conectividad","Cámara"],"coordenadas":true},{"id":"106","ubicacion":"9 DE JULIO Y BRENTANA","detalle":"Nueva - 2da Etapa (En Curso)","poste":"SI","caja":"SI","energia":"NO","conectividad":"NO","camara":"NO","tipo":"1 domo","observaciones":"Energía, Fibra, Estado general · FIBRA PENDIENTE · Caja estanco en poste de iluminaria camara fija en el mismo poste \n1 camara fija en el poste de iluminaria cruzando la calle","lat":-38.93851,"lon":-67.98887,"etapa":"2da Etapa","estado":"En curso / incompleta","faltan":["Energía","Conectividad","Cámara"],"coordenadas":true},{"id":"107","ubicacion":"MENGUELLE E ITUZAINGO","detalle":"Nueva - 2da Etapa (En Curso)","poste":"SI","caja":"SI","energia":"NO","conectividad":"NO","camara":"NO","tipo":"1 domo","observaciones":"Energía, Fibra, Estado general · FIBRA PENDIENTE","lat":-38.9277163128973,"lon":-67.9981291294098,"etapa":"2da Etapa","estado":"En curso / incompleta","faltan":["Energía","Conectividad","Cámara"],"coordenadas":true},{"id":"111","ubicacion":"AV. ARTURO ILLIA Y AV. MENGUELLE","detalle":"Nueva - 2da Etapa (En Curso)","poste":"SI","caja":"SI","energia":"NO","conectividad":"NO","camara":"NO","tipo":"2 fijas","observaciones":"Energía, Fibra, Estado general · FIBRA PENDIENTE · Caja en poste de iluminaria\n2 camaras fijas","lat":-38.91689,"lon":-67.9976,"etapa":"2da Etapa","estado":"En curso / incompleta","faltan":["Energía","Conectividad","Cámara"],"coordenadas":true},{"id":"112","ubicacion":"AV. ARURO ILLIA Y RUTA NACIONAL 151","detalle":"Nueva - 2da Etapa (En Curso)","poste":"SI","caja":"SI","energia":"NO","conectividad":"NO","camara":"NO","tipo":"2 fijas","observaciones":"Energía, Fibra, Estado general · FIBRA PENDIENTE · Caja en poste de iluminaria\n2 fijas en el mismo poste","lat":-38.9167579697903,"lon":-68.0165145158565,"etapa":"2da Etapa","estado":"En curso / incompleta","faltan":["Energía","Conectividad","Cámara"],"coordenadas":true},{"id":"113","ubicacion":"NICARAGUA Y GENERAL ENRIQUE MOSCONI","detalle":"Nueva - 2da Etapa (En Curso)","poste":"SI","caja":"SI","energia":"NO","conectividad":"NO","camara":"NO","tipo":"2 fijas","observaciones":"Energía, Fibra, Estado general · FIBRA PENDIENTE","lat":-38.9330619698142,"lon":-67.9665622115135,"etapa":"2da Etapa","estado":"En curso / incompleta","faltan":["Energía","Conectividad","Cámara"],"coordenadas":true},{"id":"114","ubicacion":"SATURNINO FRANCO Y LADISLAO BIRO","detalle":"Nueva - 2da Etapa (En Curso)","poste":"SI","caja":"SI","energia":"NO","conectividad":"NO","camara":"NO","tipo":"2 fijas","observaciones":"Energía, Fibra, Estado general · FIBRA PENDIENTE","lat":-38.9230901792499,"lon":-67.9635339975357,"etapa":"2da Etapa","estado":"En curso / incompleta","faltan":["Energía","Conectividad","Cámara"],"coordenadas":true},{"id":"115","ubicacion":"JOHN KENNEDY Y RP 65","detalle":"Nueva - 2da Etapa (En Curso)","poste":"SI","caja":"SI","energia":"NO","conectividad":"NO","camara":"NO","tipo":"2 fijas","observaciones":"Energía, Fibra, Estado general · FIBRA PENDIENTE · Esta el poste sobre la ruta para 2 fijas y caja estanco\n1 domo en poste de iluminaria\n1 fija del otro lado delas vias","lat":-38.945827737976,"lon":-67.9794180393219,"etapa":"2da Etapa","estado":"En curso / incompleta","faltan":["Energía","Conectividad","Cámara"],"coordenadas":true},{"id":"116","ubicacion":"HUGO RIMELE Y LOS TAMARISCOS","detalle":"Nueva - 2da Etapa (Por Hacer)","poste":"SI","caja":"SI","energia":"NO","conectividad":"NO","camara":"NO","tipo":"2 fijas","observaciones":"Energía, Fibra, Cámara, Estado general · FIBRA PENDIENTE","lat":-38.90367,"lon":-67.94232,"etapa":"2da Etapa","estado":"Por hacer","faltan":["Energía","Conectividad","Cámara"],"coordenadas":true},{"id":"120","ubicacion":"RUTA NACIONAL 22 Y CARMEN FUNES","detalle":"Nueva - 2da Etapa (En Curso)","poste":"SI","caja":"SI","energia":"NO","conectividad":"NO","camara":"NO","tipo":"2 fijas","observaciones":"Energía, Fibra, Estado general · FIBRA PENDIENTE · Caja y lpr en el mismo poste\nAgregar pescante","lat":-38.96975,"lon":-67.95657,"etapa":"2da Etapa","estado":"En curso / incompleta","faltan":["Energía","Conectividad","Cámara"],"coordenadas":true},{"id":"125","ubicacion":"MARIA REMEDIOS DEL VALLE Y JUAN FACUNDO QUIROGA","detalle":"Nueva - 2da Etapa (En Curso)","poste":"SI","caja":"SI","energia":"NO","conectividad":"NO","camara":"NO","tipo":"2 fijas","observaciones":"Energía, Fibra, Estado general · FIBRA PENDIENTE · Caja estanco sobre poste de iluminaria\n2 camaras fijas en el mismo poste","lat":-38.9440263997596,"lon":-68.0020110244189,"etapa":"2da Etapa","estado":"En curso / incompleta","faltan":["Energía","Conectividad","Cámara"],"coordenadas":true},{"id":"127","ubicacion":"LOS ARRAYANES Y LAS ARAUCARIAS","detalle":"Nueva - 2da Etapa (En Curso)","poste":"SI","caja":"SI","energia":"NO","conectividad":"NO","camara":"NO","tipo":"2 fijas","observaciones":"Energía, Fibra, Estado general · FIBRA PENDIENTE · Colocar poste caja estanco y camara fija sobre bv. Y camara fija en poste de tendido eléctrico hacia la calle","lat":-38.9509634388418,"lon":-67.9888164997101,"etapa":"2da Etapa","estado":"En curso / incompleta","faltan":["Energía","Conectividad","Cámara"],"coordenadas":true}];
+    const originalSummary = {"total":56,"mapeados":49,"sinCoordenadas":7,"estados":{"Operativa":20,"En curso / incompleta":26,"Por hacer":2,"Fuera de servicio":8}};
+    const statusClass = {
+      'Operativa': 'operativa',
+      'En curso / incompleta': 'incompleta',
+      'Fuera de servicio': 'fuera',
+      'Por hacer': 'porhacer'
+    };
+
+    const escapeHtml = (value) => String(value ?? '')
+      .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;').replaceAll("'", '&#039;');
+
+    const componentValue = (value) => {
+      if (value === 'SI') return '<span class="yes">SÍ</span>';
+      if (value === 'NO') return '<span class="no">NO</span>';
+      return '<span class="unknown">—</span>';
+    };
+
+    let map;
+    let cluster;
+    const markerById = new Map();
+
+    try {
+      if (!window.L) throw new Error('Leaflet no disponible');
+      map = L.map('map', { zoomControl: true, preferCanvas: true }).setView([-38.94, -67.99], 13);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 20,
+        attribution: '&copy; OpenStreetMap contributors'
+      }).addTo(map);
+      cluster = L.markerClusterGroup({
+        showCoverageOnHover: false,
+        spiderfyOnMaxZoom: true,
+        maxClusterRadius: 42
+      });
+      map.addLayer(cluster);
+    } catch (error) {
+      document.getElementById('map-error').style.display = 'flex';
+      console.error(error);
+    }
+
+    function iconFor(status) {
+      const cls = statusClass[status] || 'porhacer';
+      return L.divIcon({
+        className: '',
+        html: `<div class="marker-pin marker-${cls}"><span></span></div>`,
+        iconSize: [24, 34],
+        iconAnchor: [12, 32],
+        popupAnchor: [0, -30]
+      });
+    }
+
+    function popupHtml(r) {
+      const cls = statusClass[r.estado] || 'porhacer';
+      const missing = r.faltan.length ? `<div class="note"><strong>Falta:</strong> ${escapeHtml(r.faltan.join(', '))}</div>` : '';
+      const notes = [r.detalle, r.observaciones].filter(Boolean).join(' · ');
+      return `<div class="popup">
+        <h3>${escapeHtml(r.id || 'Sin ID')}</h3>
+        <div class="loc">${escapeHtml(r.ubicacion || 'Ubicación no informada')}</div>
+        <div class="status"><span class="badge badge-${cls}">${escapeHtml(r.estado)}</span></div>
+        <div><strong>Tipo:</strong> ${escapeHtml(r.tipo || 'No informado')} · <strong>Etapa:</strong> ${escapeHtml(r.etapa)}</div>
+        <div class="components">
+          <div class="component"><span>Poste</span>${componentValue(r.poste)}</div>
+          <div class="component"><span>Caja</span>${componentValue(r.caja)}</div>
+          <div class="component"><span>Energía</span>${componentValue(r.energia)}</div>
+          <div class="component"><span>Conectividad</span>${componentValue(r.conectividad)}</div>
+          <div class="component"><span>Cámara</span>${componentValue(r.camara)}</div>
+        </div>
+        ${missing}
+        ${notes ? `<div class="note"><strong>Observaciones:</strong> ${escapeHtml(notes)}</div>` : ''}
+      </div>`;
+    }
+
+    function buildMarker(r, index) {
+      if (!map || !cluster || !r.coordenadas) return null;
+      const marker = L.marker([r.lat, r.lon], { icon: iconFor(r.estado), title: `${r.id} – ${r.ubicacion}` });
+      marker.bindPopup(popupHtml(r), { maxWidth: 370 });
+      markerById.set(index, marker);
+      return marker;
+    }
+
+    function normalizedText(value) {
+      return String(value ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    }
+
+    function getFiltered() {
+      const query = normalizedText(document.getElementById('search').value.trim());
+      const status = document.getElementById('status-filter').value;
+      const stage = document.getElementById('stage-filter').value;
+      return records.map((r, index) => ({ r, index })).filter(({r}) => {
+        const haystack = normalizedText([r.id, r.ubicacion, r.detalle, r.observaciones, r.tipo, r.estado, r.etapa, r.faltan.join(' ')].join(' '));
+        return (!query || haystack.includes(query)) && (!status || r.estado === status) && (!stage || r.etapa === stage);
+      });
+    }
+
+    function updateMetrics(filtered) {
+      const counts = {'Operativa':0, 'En curso / incompleta':0, 'Fuera de servicio':0, 'Por hacer':0};
+      filtered.forEach(({r}) => counts[r.estado] = (counts[r.estado] || 0) + 1);
+      document.getElementById('metric-total').textContent = filtered.length;
+      document.getElementById('metric-operativa').textContent = counts['Operativa'];
+      document.getElementById('metric-incompleta').textContent = counts['En curso / incompleta'];
+      document.getElementById('metric-fuera').textContent = counts['Fuera de servicio'];
+      document.getElementById('metric-porhacer').textContent = counts['Por hacer'];
+    }
+
+    function updateList(filtered) {
+      const list = document.getElementById('point-list');
+      const mapped = filtered.filter(({r}) => r.coordenadas).length;
+      document.getElementById('side-count').textContent = `${filtered.length} puntos · ${mapped} en mapa`;
+      if (!filtered.length) {
+        list.innerHTML = '<div class="empty">No hay puntos que coincidan con los filtros.</div>';
+        return;
+      }
+      list.innerHTML = filtered.map(({r, index}) => {
+        const cls = statusClass[r.estado] || 'porhacer';
+        const missing = r.faltan.length ? `Falta: ${escapeHtml(r.faltan.join(', '))}` : 'Infraestructura completa según indicadores';
+        return `<div class="item ${r.coordenadas ? '' : 'no-coords'}" data-index="${index}">
+          <div class="item-top"><span class="item-id">${escapeHtml(r.id || 'Sin ID')}</span><span class="badge badge-${cls}">${escapeHtml(r.estado)}</span></div>
+          <div class="item-location">${escapeHtml(r.ubicacion || 'Ubicación no informada')}</div>
+          <div class="item-meta">${escapeHtml(r.tipo || 'Tipo no informado')} · ${escapeHtml(r.etapa)}${r.coordenadas ? '' : ' · sin coordenadas'}</div>
+          <div class="item-meta">${missing}</div>
+        </div>`;
+      }).join('');
+
+      list.querySelectorAll('.item[data-index]').forEach(el => {
+        el.addEventListener('click', () => {
+          const idx = Number(el.dataset.index);
+          const rec = records[idx];
+          const marker = markerById.get(idx);
+          if (!rec.coordenadas || !map || !marker) return;
+          map.setView([rec.lat, rec.lon], Math.max(map.getZoom(), 16), {animate: true});
+          setTimeout(() => marker.openPopup(), 250);
+        });
+      });
+    }
+
+    function render({fit = false} = {}) {
+      const filtered = getFiltered();
+      updateMetrics(filtered);
+      updateList(filtered);
+      if (!map || !cluster) return;
+      cluster.clearLayers();
+      const markers = [];
+      filtered.forEach(({r, index}) => {
+        const marker = buildMarker(r, index);
+        if (marker) markers.push(marker);
+      });
+      cluster.addLayers(markers);
+      if (fit && markers.length) {
+        const bounds = L.featureGroup(markers).getBounds();
+        map.fitBounds(bounds.pad(0.08), {maxZoom: 16});
+      }
+    }
+
+    ['search', 'status-filter', 'stage-filter'].forEach(id => {
+      const element = document.getElementById(id);
+      element.addEventListener(id === 'search' ? 'input' : 'change', () => render({fit: false}));
+    });
+    document.getElementById('reset').addEventListener('click', () => {
+      document.getElementById('search').value = '';
+      document.getElementById('status-filter').value = '';
+      document.getElementById('stage-filter').value = '';
+      render({fit: true});
+    });
+    document.getElementById('print').addEventListener('click', () => window.print());
+
+    render({fit: true});
+    window.addEventListener('resize', () => map && map.invalidateSize());
+  </script>
+</body>
+</html>

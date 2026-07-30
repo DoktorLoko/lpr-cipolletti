@@ -208,22 +208,24 @@
     let cluster;
     const markerById = new Map();
 
-    try {
-      if (!window.L) throw new Error('Leaflet no disponible');
-      map = L.map('map', { zoomControl: true, preferCanvas: true }).setView([-38.94, -67.99], 13);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 20,
-        attribution: '&copy; OpenStreetMap contributors'
-      }).addTo(map);
-      cluster = L.markerClusterGroup({
-        showCoverageOnHover: false,
-        spiderfyOnMaxZoom: true,
-        maxClusterRadius: 42
-      });
-      map.addLayer(cluster);
-    } catch (error) {
-      document.getElementById('map-error').style.display = 'flex';
-      console.error(error);
+    function initMap() {
+      try {
+        if (!window.L) throw new Error('Leaflet no disponible');
+        map = L.map('map', { zoomControl: true, preferCanvas: true }).setView([-38.94, -67.99], 13);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 20,
+          attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+        cluster = L.markerClusterGroup({
+          showCoverageOnHover: false,
+          spiderfyOnMaxZoom: true,
+          maxClusterRadius: 42
+        });
+        map.addLayer(cluster);
+      } catch (error) {
+        document.getElementById('map-error').style.display = 'flex';
+        console.error(error);
+      }
     }
 
     function iconFor(status) {
@@ -352,7 +354,15 @@
     });
     document.getElementById('print').addEventListener('click', () => window.print());
 
-    render({fit: true});
+    function start() {
+      initMap();
+      render({fit: true});
+    }
+    if (document.readyState === 'complete') {
+      start();
+    } else {
+      window.addEventListener('load', start);
+    }
     window.addEventListener('resize', () => map && map.invalidateSize());
   </script>
 </body>

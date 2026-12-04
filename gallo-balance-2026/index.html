@@ -11,15 +11,15 @@
 /* VOICE work: formal, sober, executive; a firm's internal minute book
    IDEA the bound annual minute book of a law firm: ruled pages, gilt edge, a signature page at the end
    PICTURE the live working instrument itself: forms, radar of the three perspectives, progress of the plan
-   COLOUR white paper and black ink, greys for rules, a restrained gilt gold for what matters; black binding as sidebar
+   COLOUR white paper, graphite ink, light greys for rules and one deep navy accent for what matters; a white sidebar with the firm's mark
    TYPE Cormorant Garamond for headings + Source Sans 3 for text and data
-   LAYOUT black sidebar index on desktop, content column up to 1100px; below 900px a top bar with a drawer */
+   LAYOUT white sidebar index on desktop, content column up to 1100px; below 900px a top bar with a drawer */
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0f0f0f);--panel:light-dark(#f5f5f4,#171717);--panel2:light-dark(#ebebea,#222222);
---ink:light-dark(#141414,#ececec);--mute:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#d8d8d8,#303030);
---gold:light-dark(#8f6f24,#c9a34b);--goldbg:color-mix(in srgb,var(--gold) 14%,var(--bg));
---p1:var(--gold);--p2:var(--ink);--p3:light-dark(#8c8c8c,#7a7a7a);
---side:#0c0c0c;--sideink:#e8e8e8;--sidemute:#9a9a9a;--sidegold:#c9a34b}
+--bg:light-dark(#ffffff,#0f0f0f);--panel:light-dark(#f7f8fa,#171717);--panel2:light-dark(#eceef1,#222222);
+--ink:light-dark(#141414,#ececec);--mute:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#e1e3e7,#303030);
+--acc:light-dark(#24476f,#8fb3dc);--accbg:color-mix(in srgb,var(--acc) 10%,var(--bg));
+--p1:var(--acc);--p2:light-dark(#2e7466,#6fc2ae);--p3:light-dark(#8c8c8c,#7a7a7a);
+--side:light-dark(#ffffff,#141414);--sideink:var(--ink);--sidemute:var(--mute);--sidehover:light-dark(#f3f5f8,#1d1d1d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -30,26 +30,28 @@ h2{font-size:28px}
 h3{font-size:22px}
 p{margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .app{display:grid;grid-template-columns:272px minmax(0,1fr);min-height:100vh}
-.side{background:var(--side);color:var(--sideink);position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;padding:28px 0 18px;border-right:1px solid #000}
-.brand{padding:0 24px 22px;display:flex;gap:14px;align-items:center;border-bottom:1px solid #262626}
-.mono{flex:none;width:48px;height:48px;border:1px solid var(--sidegold);color:var(--sidegold);display:grid;place-items:center;font:600 19px "Cormorant Garamond",Georgia,serif}
-.bname{font:600 21px/1.1 "Cormorant Garamond",Georgia,serif;color:#fff}
-.bsub{font-size:13px;color:var(--sidemute)}
-.modebox{margin:16px 24px 6px;padding:10px 12px;border:1px solid #2a2a2a;font-size:14px;color:var(--sidemute)}
-.modebox b{color:#fff;font-weight:600;display:block}
+.side{background:var(--side);color:var(--sideink);position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;padding:26px 0 18px;border-right:1px solid var(--line)}
+.brand{padding:0 24px 20px;display:grid;gap:12px;justify-items:start;border-bottom:1px solid var(--line)}
+.brand .logo{display:block;max-width:100%;max-height:92px;width:auto;height:auto;object-fit:contain}
+.brand .lockup{display:flex;gap:14px;align-items:center}
+.mono{flex:none;width:52px;height:52px;border:1.5px solid var(--acc);color:var(--acc);display:grid;place-items:center;font:600 20px "Cormorant Garamond",Georgia,serif;letter-spacing:.02em}
+.bname{font:600 22px/1.1 "Cormorant Garamond",Georgia,serif;color:var(--ink)}
+.bsub{font-size:13px;color:var(--sidemute);letter-spacing:.06em;text-transform:uppercase}
+.modebox{margin:16px 24px 6px;padding:10px 12px;border:1px solid var(--line);background:var(--panel);font-size:14px;color:var(--sidemute)}
+.modebox b{color:var(--ink);font-weight:600;display:block}
 .nav{list-style:none;margin:10px 0;padding:0}
 .nav a{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:8px 24px;color:var(--sideink);text-decoration:none;font-size:15px;border-left:3px solid transparent}
-.nav a:hover{background:#171717}
-.nav a[aria-current=page]{border-left-color:var(--sidegold);background:#161616;color:#fff}
-.nav small{font-size:13px;color:var(--sidemute);font-variant-numeric:tabular-nums;white-space:nowrap}
-.nav small.ok{color:var(--sidegold)}
-.saved{margin-top:auto;padding:14px 24px 0;font-size:13px;color:var(--sidemute);border-top:1px solid #262626}
+.nav a:hover{background:var(--sidehover)}
+.nav a[aria-current=page]{border-left-color:var(--acc);background:var(--accbg);color:var(--acc);font-weight:600}
+.nav small{font-size:13px;color:var(--sidemute);font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:400}
+.nav small.ok{color:var(--acc)}
+.saved{margin-top:auto;padding:14px 24px 0;font-size:13px;color:var(--sidemute);border-top:1px solid var(--line)}
 .topbar{display:none}
 .main{padding:36px max(4vw,16px) 80px;max-width:1180px;width:100%}
 .sec{display:grid;gap:22px}
-.sh{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;padding-bottom:18px;border-bottom:2px solid var(--ink)}
+.sh{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--line)}
 .sh .lead{color:var(--mute);margin-top:8px;max-width:68ch}
 .card{background:var(--panel);border:1px solid var(--line);padding:20px}
 .card.plain{background:var(--bg)}
@@ -57,13 +59,13 @@ button,input,select,textarea{font:inherit;color:inherit}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:12px}
-.kpi{border:1px solid var(--line);border-top:3px solid var(--gold);padding:14px 16px;background:var(--bg)}
+.kpi{border:1px solid var(--line);border-top:3px solid var(--acc);padding:14px 16px;background:var(--bg)}
 .kpi .v{font:600 clamp(30px,3.6vw,40px)/1 "Cormorant Garamond",Georgia,serif;font-variant-numeric:lining-nums;white-space:nowrap}
 .kpi .l{font-size:14px;color:var(--mute);margin-top:6px}
 .field{display:grid;gap:6px;margin-bottom:16px}
 .field:last-child{margin-bottom:0}
 .lab{font-weight:600}
-.req{color:var(--gold)}
+.req{color:var(--acc)}
 .hint{font-size:14px;color:var(--mute)}
 .err{font-size:14px;color:light-dark(#9b1c1c,#ff8a80)}
 .has-err .in,.has-err .ta,.has-err select{border-color:light-dark(#9b1c1c,#ff8a80)}
@@ -76,34 +78,34 @@ button,input,select,textarea{font:inherit;color:inherit}
 .rate5 .rb small{font-size:13px;font-weight:400;white-space:nowrap}
 .rate{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;max-width:520px}
 .rb{min-height:44px;border:1px solid light-dark(#c4c4c4,#444);background:var(--bg);cursor:pointer;font-weight:600;font-variant-numeric:tabular-nums;padding:0}
-.rb.fill{background:var(--goldbg);border-color:var(--gold)}
-.rb.on{background:var(--gold);color:light-dark(#fff,#111);border-color:var(--gold)}
+.rb.fill{background:var(--accbg);border-color:var(--acc)}
+.rb.on{background:var(--acc);color:light-dark(#fff,#111);border-color:var(--acc)}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .sg,.chip,.btn,.tab{min-height:44px;padding:8px 14px;border:1px solid light-dark(#c4c4c4,#444);background:var(--bg);cursor:pointer;border-radius:2px}
-.sg.on.st-cumplido{background:var(--gold);border-color:var(--gold);color:light-dark(#fff,#111)}
-.sg.on.st-parcial{background:var(--goldbg);border-color:var(--gold)}
+.sg.on.st-cumplido{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#111)}
+.sg.on.st-parcial{background:var(--accbg);border-color:var(--acc)}
 .sg.on.st-incumplido{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .sg.on.st-na{background:var(--panel2);border-style:dashed}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.on{background:var(--acc);color:light-dark(#fff,#111);border-color:var(--acc)}
 .btn{font-weight:600}
-.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.btn.gold{background:var(--gold);color:light-dark(#fff,#111);border-color:var(--gold)}
+.btn.pri{background:var(--acc);color:light-dark(#fff,#111);border-color:var(--acc)}
+.btn.acc{background:var(--acc);color:light-dark(#fff,#111);border-color:var(--acc)}
 .btn.ghost{background:transparent}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .tabs{display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--line);width:fit-content;max-width:100%}
 .tab{border:0;border-right:1px solid var(--line);background:var(--bg)}
 .tab:last-child{border-right:0}
-.tab[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.tab[aria-selected=true]{background:var(--acc);color:light-dark(#fff,#111)}
 .tag{display:inline-block;font-size:13px;padding:2px 8px;border:1px solid var(--line);white-space:nowrap}
-.tag.st-cumplido{background:var(--gold);border-color:var(--gold);color:light-dark(#fff,#111)}
-.tag.st-parcial{background:var(--goldbg);border-color:var(--gold)}
+.tag.st-cumplido{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#111)}
+.tag.st-parcial{background:var(--accbg);border-color:var(--acc)}
 .tag.st-incumplido{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .tag.st-na{border-style:dashed;color:var(--mute)}
 .tag.none{color:var(--mute)}
 .bar{height:8px;background:var(--panel2);position:relative;overflow:hidden}
-.bar i{position:absolute;inset:0 auto 0 0;background:var(--gold)}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--acc)}
 .pend{display:grid;gap:6px;font-size:14px;color:var(--mute)}
 .pend ul{margin:6px 0 0;padding-left:18px}
 .ans{white-space:pre-wrap;overflow-wrap:anywhere}
@@ -114,7 +116,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .cmp>div{border-top:2px solid var(--line);padding-top:10px;display:grid;gap:6px;align-content:start}
 .q{font:600 21px/1.2 "Cormorant Garamond",Georgia,serif;margin-bottom:12px}
 .note{font-size:14px;color:var(--mute)}
-.notice{border-left:3px solid var(--gold);background:var(--goldbg);padding:12px 16px}
+.notice{border-left:3px solid var(--acc);background:var(--accbg);padding:12px 16px}
 .fig{position:relative;min-height:400px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 svg text{paint-order:stroke;stroke:var(--panel);stroke-width:4px;fill:var(--ink);font-size:13px}
@@ -127,7 +129,7 @@ svg text{paint-order:stroke;stroke:var(--panel);stroke-width:4px;fill:var(--ink)
 .ecorow{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .ecobars{display:grid;gap:4px}
 .ecobars .b{height:12px;background:var(--p3)}
-.ecobars .b.f{background:var(--gold)}
+.ecobars .b.f{background:var(--acc)}
 .ecov{font-size:14px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .obj{border:1px solid var(--line);background:var(--bg)}
 .objh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:14px 16px;cursor:pointer;width:100%;text-align:left;border:0;background:transparent}
@@ -138,14 +140,14 @@ svg text{paint-order:stroke;stroke:var(--panel);stroke-width:4px;fill:var(--ink)
 .qhead{display:flex;justify-content:space-between;gap:10px;align-items:baseline;border-bottom:1px solid var(--ink);padding-bottom:6px}
 .smart{display:grid;gap:6px}
 .smart label{display:flex;gap:10px;align-items:flex-start;min-height:32px}
-.smart input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--gold)}
+.smart input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--acc)}
 .stage{border:1px solid var(--line);padding:18px;display:grid;gap:10px;align-content:start;background:var(--bg)}
-.stage .n{font:600 34px/1 "Cormorant Garamond",Georgia,serif;color:var(--gold)}
+.stage .n{font:600 34px/1 "Cormorant Garamond",Georgia,serif;color:var(--acc)}
 .pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .pick button{min-height:64px;font:600 22px "Cormorant Garamond",Georgia,serif}
-.pick button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;z-index:50}
-.modal>div{background:var(--bg);border:1px solid var(--line);border-top:3px solid var(--gold);max-width:640px;width:100%;max-height:90vh;overflow:auto;padding:22px;display:grid;gap:14px}
+.pick button[aria-pressed=true]{background:var(--acc);color:light-dark(#fff,#111);border-color:var(--acc)}
+.modal{position:fixed;inset:0;background:rgba(20,28,40,.45);display:grid;place-items:center;padding:16px;z-index:50}
+.modal>div{background:var(--bg);border:1px solid var(--line);border-top:3px solid var(--acc);max-width:640px;width:100%;max-height:90vh;overflow:auto;padding:22px;display:grid;gap:14px}
 .toast{position:fixed;right:16px;bottom:16px;background:var(--ink);color:var(--bg);padding:12px 16px;max-width:min(420px,calc(100vw - 32px));z-index:60}
 .list{margin:0;padding-left:18px;display:grid;gap:4px}
 .tc{display:grid;gap:18px}
@@ -155,9 +157,10 @@ svg text{paint-order:stroke;stroke:var(--panel);stroke-width:4px;fill:var(--ink)
 .app{grid-template-columns:minmax(0,1fr)}
 .side{position:fixed;inset:0 auto 0 0;width:min(300px,86vw);z-index:40;transform:translateX(-102%);transition:transform .2s}
 .side.open{transform:none}
-.topbar{display:flex;position:sticky;top:0;z-index:30;background:var(--side);color:#fff;align-items:center;justify-content:space-between;padding:8px 16px;gap:12px}
+.topbar{display:flex;position:sticky;top:0;z-index:30;background:var(--side);color:var(--ink);border-bottom:1px solid var(--line);align-items:center;justify-content:space-between;padding:8px 16px;gap:12px}
+.topbar .tl{display:flex;align-items:center;gap:10px}.topbar img{height:34px;width:auto}
 .topbar .bname{font-size:19px}
-.topbar button{min-height:44px;background:transparent;color:#fff;border:1px solid #444;padding:6px 14px}
+.topbar button{min-height:44px;background:transparent;color:var(--ink);border:1px solid var(--line);padding:6px 14px}
 .main{padding-top:24px}
 .grid3,.split{grid-template-columns:minmax(0,1fr)}
 }
@@ -165,15 +168,52 @@ svg text{paint-order:stroke;stroke:var(--panel);stroke-width:4px;fill:var(--ink)
 @media (max-width:600px){.tbl{font-size:13px}.tbl th,.tbl td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}.pick{grid-template-columns:minmax(0,1fr)}.rb{font-size:14px}}
 @media (prefers-reduced-motion:reduce){.side{transition:none}}
 @media print{.side,.topbar,.noprint,.toast,.modal{display:none!important}.app{display:block}.main{padding:0;max-width:none}body{background:#fff;color:#000}}
+/* dinámica grupal */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:1px solid var(--line)}
+.steps button{min-height:64px;text-align:left;padding:10px 14px;border:0;border-right:1px solid var(--line);background:var(--bg);cursor:pointer;display:grid;gap:2px}
+.steps button:last-child{border-right:0}
+.steps button b{font:600 19px/1.1 "Cormorant Garamond",Georgia,serif}
+.steps button small{font-size:13px;color:var(--mute)}
+.steps button[aria-selected=true]{background:var(--accbg);box-shadow:inset 0 -3px 0 var(--acc)}
+.steps button[aria-selected=true] b{color:var(--acc)}
+.method{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:10px 22px;margin:0;padding:0;list-style:none;counter-reset:m}
+.method li{counter-increment:m;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;font-size:15px}
+.method li::before{content:counter(m);font:600 22px/1 "Cormorant Garamond",Georgia,serif;color:var(--acc);min-width:1ch}
+.block-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--acc);padding-bottom:6px}
+.block-h h2{color:var(--acc)}
+.ini{border:1px solid var(--line);background:var(--bg);padding:16px;display:grid;gap:12px}
+.ini .ih{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.ini .num{font:600 26px/1 "Cormorant Garamond",Georgia,serif;color:var(--acc)}
+.mini5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;max-width:420px}
+.mini5 .rb{min-height:44px;display:grid;align-content:center;padding:2px}
+.mini5 .rb small{font-size:12px;font-weight:400}
+.cons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cons .seg .sg{padding:6px 10px;font-size:14px}
+.sg.on.ok{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#111)}
+.sg.on.res{background:var(--accbg);border-color:var(--acc)}
+.sg.on.no{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.matrix{display:grid;grid-template-columns:auto repeat(2,minmax(0,1fr));grid-template-rows:auto repeat(2,minmax(120px,auto));gap:6px}
+.matrix .ax{font-size:13px;color:var(--mute);display:grid;place-items:center;text-align:center}
+.matrix .ax.v{writing-mode:vertical-rl;transform:rotate(180deg)}
+.matrix .cell{border:1px solid var(--line);padding:10px 12px;background:var(--bg);display:grid;gap:6px;align-content:start}
+.matrix .cell.hi{background:var(--accbg);border-color:color-mix(in srgb,var(--acc) 40%,var(--line))}
+.matrix .cell h4{margin:0;font:600 17px/1.15 "Cormorant Garamond",Georgia,serif}
+.matrix .cell p{font-size:13px;color:var(--mute)}
+.matrix .cell ul{margin:0;padding-left:18px;font-size:14px}
+.tag.acc{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#111)}
+.tag.soft{background:var(--accbg);border-color:color-mix(in srgb,var(--acc) 40%,var(--line))}
+@media (max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.steps button:nth-child(2){border-right:0}.steps button:nth-child(-n+2){border-bottom:1px solid var(--line)}.cons{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:520px){.matrix{grid-template-columns:minmax(0,1fr)}.matrix .ax{display:none}}
 </style>
 <style id="rcss">
 .report{background:#fff;color:#111;font:15px/1.5 "Source Sans 3",system-ui,sans-serif;padding:48px clamp(20px,5vw,56px);border:1px solid #d0d0d0;max-width:900px}
 .report h1,.report h2,.report h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;color:#111;margin:0}
 .report .rhead{border-bottom:2px solid #111;padding-bottom:16px;margin-bottom:24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-end}
 .report .rfirm{font:600 24px/1.1 "Cormorant Garamond",Georgia,serif}
+.report .rlogo{display:block;max-height:64px;max-width:220px;width:auto;margin-bottom:10px}
 .report .rsub{color:#555;font-size:14px}
 .report h1{font-size:34px;line-height:1.1;margin:6px 0 4px}
-.report h2{font-size:24px;margin:30px 0 10px;padding-bottom:4px;border-bottom:1px solid #8f6f24;break-after:avoid}
+.report h2{font-size:24px;margin:30px 0 10px;padding-bottom:4px;border-bottom:1px solid #24476f;break-after:avoid}
 .report h3{font-size:19px;margin:16px 0 6px}
 .report p{margin:0 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}
 .report table{width:100%;border-collapse:collapse;margin:8px 0 12px;font-size:13.5px}
@@ -181,7 +221,7 @@ svg text{paint-order:stroke;stroke:var(--panel);stroke-width:4px;fill:var(--ink)
 .report th{background:#f2f2f2;font-weight:600}
 .report td.n{text-align:right;white-space:nowrap}
 .report .rk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0 12px}
-.report .rk div{border:1px solid #cfcfcf;border-top:3px solid #8f6f24;padding:8px 10px}
+.report .rk div{border:1px solid #cfcfcf;border-top:3px solid #24476f;padding:8px 10px}
 .report .rk b{display:block;font:600 26px/1.1 "Cormorant Garamond",Georgia,serif}
 .report .muted{color:#666;font-style:italic}
 .report ul{margin:4px 0 10px;padding-left:20px}
@@ -281,10 +321,24 @@ const REFLEX=[
 {id:'evitando',q:'¿Qué conversaciones estamos evitando?'},{id:'obstaculos',q:'¿Qué obstáculos impiden nuestro crecimiento?'},
 {id:'oportunidades',q:'¿Qué oportunidades no estamos aprovechando?'},{id:'estudio',q:'¿Qué estudio queremos construir?'},
 {id:'dic2027',q:'¿Dónde queremos estar en diciembre de 2027?'},{id:'cinco',q:'¿Dónde queremos estar dentro de cinco años?'}];
+const RBLOCKS=[
+{id:'mirar',t:'Mirar el año',d:'Qué hacer distinto a partir de lo que funcionó y lo que no.',q:['empezar','dejar','seguir']},
+{id:'ver',t:'Lo que no estamos viendo',d:'Los temas incómodos, los frenos y las oportunidades que se escapan.',q:['evitando','obstaculos','oportunidades']},
+{id:'rumbo',t:'Hacia dónde vamos',d:'El estudio que queremos y dónde queremos estar.',q:['estudio','dic2027','cinco']}];
+const ORIG=[...REFLEX.slice(0,6).map(r=>({id:r.id,l:r.q.replace(/^¿|\?$/g,'')})),{id:'propuesta',l:'Propuesta de un integrante'},{id:'otro',l:'Otro origen'}];
+const LV=['Muy bajo','Bajo','Medio','Alto','Muy alto'];
+const APOYO=[{id:'ok',l:'De acuerdo'},{id:'res',l:'Con reservas'},{id:'no',l:'En contra'}];
+const DEC=[{id:'adoptar',l:'Adoptar'},{id:'espera',l:'En espera'},{id:'descartar',l:'Descartar'}];
+const FREC=['Semanal','Quincenal','Mensual'];
+const STEPS=[{id:'comun',l:'Poner en común',d:'Leer y sintetizar'},{id:'vision',l:'Visión compartida',d:'Rumbo y reglas'},{id:'inis',l:'Iniciativas conjuntas',d:'Priorizar y decidir'},{id:'seg',l:'Compromiso y seguimiento',d:'Responsables y ritmo'}];
+function quad(i){if(i.imp==null||i.esf==null)return null;const hi=i.imp>=4,he=i.esf>=4;
+  return hi&&!he?{id:'q1',l:'Hacer primero',d:'Alto impacto, esfuerzo razonable'}:hi&&he?{id:'q2',l:'Planificar por etapas',d:'Alto impacto, mucho esfuerzo'}:!hi&&!he?{id:'q3',l:'Resolver al pasar',d:'Impacto moderado, poco esfuerzo'}:{id:'q4',l:'Revisar o descartar',d:'Impacto moderado, mucho esfuerzo'}}
+const consent=i=>{const v=PEOPLE.map(p=>i.apoyo[p.id]);return v.includes('no')?'objecion':v.every(x=>x)?(v.includes('res')?'reservas':'pleno'):'incompleto'};
+const CONS_L={pleno:'Consentimiento pleno',reservas:'Consentimiento con reservas',objecion:'Hay una objeción: reformular o postergar',incompleto:'Faltan opiniones'};
 const SECTIONS=[
 {id:'inicio',label:'Inicio'},{id:'balance',label:'Balance institucional',ck:'balance'},{id:'individual',label:'Evaluación individual',ck:'individual'},
 {id:'economia',label:'Evaluación económica',ck:'economia'},{id:'equipo',label:'Evaluación del equipo',ck:'equipo'},{id:'plan',label:'Planificación 2027'},
-{id:'compromisos',label:'Compromisos individuales',ck:'compromisos'},{id:'reflexion',label:'Reflexión estratégica',ck:'reflexion'},
+{id:'compromisos',label:'Compromisos individuales',ck:'compromisos'},{id:'reflexion',label:'Reflexión y trabajo conjunto',ck:'reflexion'},
 {id:'tablero',label:'Tablero general'},{id:'informe',label:'Informe final'},{id:'datos',label:'Datos y archivos'}];
 
 /* ---------- Utilidades ---------- */
@@ -317,15 +371,18 @@ function emptyPerson(pid){const peers={};others(pid).forEach(o=>peers[o]='');
   econ:{ing26:'',ing27:'',obs:''},
   comp:Object.fromEntries(COMMIT.map(g=>[g.id,[0,1,2].map(()=>({t:'',e:''}))])),
   areas:[],areasOtra:'',horas:'',dias:[],franjas:'',respInt:'',mejoraPers:'',mejoraProf:'',
-  reflex:Object.fromEntries(REFLEX.map(r=>[r.id,'']))}}
+  reflex:Object.fromEntries(REFLEX.map(r=>[r.id,''])),propuestas:['','','']}}
 function emptyCol(){return {updatedAt:0,balance:Object.fromEntries(ASPECTS.map(a=>[a.id,{n:null,obs:''}])),logros:'',incumplidos:'',diag:'',conclusiones:'',
   reflex:Object.fromEntries(REFLEX.map(r=>[r.id,''])),rev:{t1:'',t2:'',t3:'',t4:''},lugar:'',fecha:'',
-  econ:Object.fromEntries(ECON.map(m=>[m.id,{a26:'',e27:''}])),econObs:'',econUpdatedAt:0}}
+  econ:Object.fromEntries(ECON.map(m=>[m.id,{a26:'',e27:''}])),econObs:'',econUpdatedAt:0,
+  vision:'',principios:'',ritmo:{frec:'',cuando:'',temario:''},logo:''}}
+function emptyIni(id){return {id,t:'',origen:'',det:'',imp:null,esf:null,apoyo:Object.fromEntries(PEOPLE.map(p=>[p.id,''])),dec:'',resp:'',paso:'',fecha:'',planId:''}}
+const normIni=a=>{const n=fill(emptyIni(''),a);n.imp=okN(n.imp);n.esf=okN(n.esf);PEOPLE.forEach(p=>{if(!['','ok','res','no'].includes(n.apoyo[p.id]))n.apoyo[p.id]=''});if(n.dec==='adoptar'&&consent(n)==='objecion')n.dec='';return n};
 function emptyObj(id){return {id,desc:'',tipo:'colectivo',cat:'',resp:'',ind:'',ini:'',esp:'',fecha:'',prio:'',rec:'',av:0,estado:'No iniciado',smart:{s:false,m:false,a:false,r:false,t:false},updatedAt:0,deleted:false}}
-const normPerson=(v,pid)=>{const n=fill(emptyPerson(pid),v&&typeof v==='object'?{...v,balance:migBal(v.balance)}:v);ASPECTS.forEach(a=>{n.balance[a.id].n=okN(n.balance[a.id].n)});return n};
+const normPerson=(v,pid)=>{const n=fill(emptyPerson(pid),v&&typeof v==='object'?{...v,balance:migBal(v.balance)}:v);ASPECTS.forEach(a=>{n.balance[a.id].n=okN(n.balance[a.id].n)});n.propuestas=[0,1,2].map(i=>n.propuestas[i]||'');return n};
 const normObj=o=>{const n=fill(emptyObj(''),o);n.av=clamp(Math.round(n.av||0));if(!ESTADOS.includes(n.estado))n.estado='No iniciado';return n};
 const normAc=a=>fill({id:'',t:'',resp:'',plazo:'',e:''},a);
-function normCol(c){const n=fill(emptyCol(),c&&typeof c==='object'?{...c,balance:migBal(c.balance)}:c);ASPECTS.forEach(a=>{n.balance[a.id].n=okN(n.balance[a.id].n)});n.acuerdos=(Array.isArray(c&&c.acuerdos)?c.acuerdos:[]).map(normAc).filter(a=>a.id);return n}
+function normCol(c){const n=fill(emptyCol(),c&&typeof c==='object'?{...c,balance:migBal(c.balance)}:c);ASPECTS.forEach(a=>{n.balance[a.id].n=okN(n.balance[a.id].n)});n.acuerdos=(Array.isArray(c&&c.acuerdos)?c.acuerdos:[]).map(normAc).filter(a=>a.id);n.inis=(Array.isArray(c&&c.inis)?c.inis:[]).map(normIni).filter(a=>a.id);if(!/^data:image\/(png|jpeg|webp|svg\+xml);/.test(n.logo))n.logo='';return n}
 function emptyState(){return {people:Object.fromEntries(PEOPLE.map(p=>[p.id,emptyPerson(p.id)])),plan:[],col:normCol({}),ui:{mode:'individual',me:'',who:'comparar'}}}
 function normState(s){const e=emptyState();if(!s||typeof s!=='object')return e;
   return {people:Object.fromEntries(PEOPLE.map(p=>[p.id,normPerson(s.people&&s.people[p.id],p.id)])),
@@ -520,7 +577,7 @@ function IndividualSec({st,set,me,who,setWho,mode,go}){const pid=mode==='individ
 
 function EconRows({r}){const rows=[...ECON.map(m=>({...m,a:r[m.id].a,b:r[m.id].b})),{id:'rent',label:'Rentabilidad (ingresos menos gastos)',u:'$',a:r.rent.a,b:r.rent.b}].filter(x=>(x.a!=null&&!isNaN(x.a))||(x.b!=null&&!isNaN(x.b)));
   if(!rows.length)return html`<p className="none">Todavía no hay valores cargados.</p>`;
-  return html`<div><div className="legend" style=${{marginBottom:'6px'}}><span className="row note"><span className="dot" style=${{background:'var(--p3)',borderRadius:0}}></span>2026 real</span><span className="row note"><span className="dot" style=${{background:'var(--gold)',borderRadius:0}}></span>2027 meta</span></div>
+  return html`<div><div className="legend" style=${{marginBottom:'6px'}}><span className="row note"><span className="dot" style=${{background:'var(--p3)',borderRadius:0}}></span>2026 real</span><span className="row note"><span className="dot" style=${{background:'var(--acc)',borderRadius:0}}></span>2027 meta</span></div>
   ${rows.map(x=>{const a=isNaN(x.a)?null:x.a,b=isNaN(x.b)?null:x.b;const mx=Math.max(Math.abs(a||0),Math.abs(b||0))||1;const g=growth(a,b);
     return html`<div className="ecorow" key=${x.id}><span>${x.label}</span><div className="ecobars"><div className="b" style=${{width:(Math.abs(a||0)/mx*100)+'%'}}></div><div className="b f" style=${{width:(Math.abs(b||0)/mx*100)+'%'}}></div></div>
     <div className="ecov">${fmtU(a,x.u)} → ${fmtU(b,x.u)}<br/><b>${fmtP(g)}</b>${g!=null&&x.low?html`<span className="note"> ${g<0?'(reducción)':'(aumento)'}</span>`:''}</div></div>`})}</div>`}
@@ -597,7 +654,7 @@ function ObjCard({o,open,toggle,upd,del}){const e=objErrors(o);const ne=Object.k
     <${Field} id=${f('s')} label="Situación inicial"><${Area} id=${f('s')} rows=${2} value=${o.ini} onChange=${v=>upd({ini:v})} ph="Punto de partida"/><//>
     <${Field} id=${f('e')} label="Resultado esperado" req=${true} err=${e.esp}><${Area} id=${f('e')} rows=${2} value=${o.esp} onChange=${v=>upd({esp:v})} ph="Meta concreta"/><//>
     <div style=${{gridColumn:'1/-1'}}><${Field} id=${f('x')} label="Recursos necesarios"><${Area} id=${f('x')} rows=${2} value=${o.rec} onChange=${v=>upd({rec:v})} ph="Tiempo, dinero, herramientas, apoyos"/><//></div>
-    <${Field} id=${f('a')} label=${'Porcentaje de avance: '+o.av+' %'}><input id=${f('a')} type="range" min="0" max="100" step="5" value=${o.av} onChange=${ev=>upd({av:Number(ev.target.value)})} style=${{width:'100%',accentColor:'var(--gold)',minHeight:'44px'}}/><//>
+    <${Field} id=${f('a')} label=${'Porcentaje de avance: '+o.av+' %'}><input id=${f('a')} type="range" min="0" max="100" step="5" value=${o.av} onChange=${ev=>upd({av:Number(ev.target.value)})} style=${{width:'100%',accentColor:'var(--acc)',minHeight:'44px'}}/><//>
     <${Field} id=${f('t')} label="Estado de cumplimiento"><${Sel} id=${f('t')} value=${o.estado} onChange=${v=>upd({estado:v,av:v==='Cumplido'?100:o.av})} opts=${ESTADOS.map(x=>({id:x,l:x}))}/><//>
     <div style=${{gridColumn:'1/-1'}}><p className="lab" style=${{marginBottom:'6px'}}>Verificación SMART</p><div className="smart">${SMART.map(s=>html`<label key=${s.k}><input type="checkbox" checked=${o.smart[s.k]} onChange=${ev=>upd({smart:{...o.smart,[s.k]:ev.target.checked}})}/><span><b>${s.l}.</b> ${s.h}</span></label>`)}</div></div>
   </div><div className="row" style=${{justifyContent:'flex-end',marginTop:'10px'}}><button type="button" className="btn ghost" onClick=${del}>Eliminar objetivo</button><button type="button" className="btn" onClick=${toggle}>Cerrar</button></div></div>`}</div>`}
@@ -648,15 +705,87 @@ function CompSec({st,set,me,who,setWho,mode,go}){const pid=mode==='individual'?m
       <span className="note">A mejorar (personal)</span><${Ans} v=${d.mejoraPers}/><span className="note">A mejorar (profesional)</span><${Ans} v=${d.mejoraProf}/></div>`})}</div></div><//>`;
   return html`<${Sec} title="Compromisos individuales" lead=${lead} aside=${head}><${CompEdit} p=${st.people[pid]} pid=${pid} set=${set}/><//>`}
 
-function ReflexSec({st,set,me,who,setWho,mode,go}){const pid=mode==='individual'?me:who;const head=mode==='reunion'&&html`<${WhoTabs} who=${who} setWho=${setWho}/>`;
-  const lead='Preguntas para responder primero en forma individual y luego en conjunto.';
+function Lv5({value,onChange,label}){return html`<div className="mini5" role="radiogroup" aria-label=${label}>${LV.map((l,i)=>{const n=i+1;return html`<button type="button" key=${n} role="radio" aria-checked=${value===n} aria-label=${label+': '+n+' de 5, '+l} className=${'rb'+(value===n?' on':'')+(value&&n<value?' fill':'')} onClick=${()=>onChange(value===n?null:n)}><b>${n}</b><small>${l}</small></button>`})}</div>`}
+function Matrix({inis}){const cells=[{id:'q2',l:'Planificar por etapas',d:'Alto impacto, mucho esfuerzo'},{id:'q1',l:'Hacer primero',d:'Alto impacto, esfuerzo razonable',hi:true},{id:'q4',l:'Revisar o descartar',d:'Impacto moderado, mucho esfuerzo'},{id:'q3',l:'Resolver al pasar',d:'Impacto moderado, poco esfuerzo'}];
+  const items=inis.map((x,i)=>({x,i,q:quad(x)}));const sin=items.filter(o=>!o.q);
+  const cell=c=>{const it=items.filter(o=>o.q&&o.q.id===c.id);return html`<div key=${c.id} className=${'cell'+(c.hi?' hi':'')}><h4>${c.l}</h4><p>${c.d}</p>${it.length?html`<ul>${it.map(o=>html`<li key=${o.x.id}>${o.i+1}. ${txt(o.x.t)?o.x.t:'Sin título'}</li>`)}</ul>`:html`<p className="none">Ninguna</p>`}</div>`};
+  return html`<div className="card"><h3>Matriz de prioridad</h3><p className="note" style=${{marginBottom:'12px'}}>Cada iniciativa se ubica según el impacto y el esfuerzo que el equipo le asignó (alto significa 4 o 5).</p>
+    <div className="matrix"><span></span><span className="ax">Mucho esfuerzo</span><span className="ax">Esfuerzo razonable</span>
+      <span className="ax v">Alto impacto</span>${cell(cells[0])}${cell(cells[1])}
+      <span className="ax v">Impacto moderado</span>${cell(cells[2])}${cell(cells[3])}</div>
+    ${sin.length>0&&html`<p className="note" style=${{marginTop:'10px'}}>Sin ubicar todavía (falta impacto o esfuerzo): ${sin.map(o=>(o.i+1)+'. '+(txt(o.x.t)?o.x.t:'Sin título')).join(' · ')}</p>`}</div>`}
+function IniCard({x,i,setIni,del}){const c=consent(x);const q=quad(x);const f=k=>'ini-'+x.id+'-'+k;
+  return html`<div className="ini"><div className="ih"><span className="row"><span className="num">${i+1}</span>${q&&html`<span className=${'tag'+(q.id==='q1'?' acc':' soft')}>${q.l}</span>`}<span className=${'tag'+(c==='objecion'?'':c==='pleno'?' soft':'')}>${CONS_L[c]}</span>${x.dec&&html`<span className=${'tag'+(x.dec==='adoptar'?' acc':'')}>${DEC.find(d=>d.id===x.dec).l}</span>`}</span>
+      <button type="button" className="btn ghost" onClick=${del}>Quitar</button></div>
+    <div className="grid2"><${Field} id=${f('t')} label="Iniciativa" hint="Qué queremos lograr o cambiar, en una frase."><${Inp} id=${f('t')} value=${x.t} onChange=${v=>setIni({t:v})}/><//>
+      <${Field} id=${f('o')} label="Surge de"><${Sel} id=${f('o')} value=${x.origen} onChange=${v=>setIni({origen:v})} empty="Elegir" opts=${ORIG}/><//></div>
+    <${Field} id=${f('d')} label="Para qué y cómo" hint="El problema que resuelve y una idea de cómo encararlo."><${Area} id=${f('d')} rows=${2} value=${x.det} onChange=${v=>setIni({det:v})}/><//>
+    <div className="grid2"><div className="field"><span className="lab">Impacto en el estudio</span><${Lv5} label="Impacto" value=${x.imp} onChange=${v=>setIni({imp:v})}/></div>
+      <div className="field"><span className="lab">Esfuerzo que requiere</span><${Lv5} label="Esfuerzo" value=${x.esf} onChange=${v=>setIni({esf:v})}/></div></div>
+    <div className="field"><span className="lab">Posición de cada integrante</span><span className="hint">Se adopta por consentimiento: alcanza con que nadie tenga una objeción. Quien está en contra explica por qué y se reformula.</span>
+      <div className="cons">${PEOPLE.map(p=>html`<div key=${p.id} style=${{display:'grid',gap:'6px'}}><${Who} id=${p.id}/><div className="seg" role="radiogroup" aria-label=${'Posición de '+p.name}>${APOYO.map(a=>html`<button key=${a.id} type="button" role="radio" aria-checked=${x.apoyo[p.id]===a.id} className=${'sg'+(x.apoyo[p.id]===a.id?' on '+a.id:'')} onClick=${()=>{const ap={...x.apoyo,[p.id]:x.apoyo[p.id]===a.id?'':a.id};const n={...x,apoyo:ap};setIni({apoyo:ap,...(x.dec==='adoptar'&&consent(n)==='objecion'?{dec:''}:{})})}}>${a.l}</button>`)}</div></div>`)}</div></div>
+    <div className="field"><span className="lab">Decisión</span><div className="seg" role="radiogroup" aria-label="Decisión">${DEC.map(d=>{const dis=d.id==='adoptar'&&c==='objecion';return html`<button key=${d.id} type="button" role="radio" aria-checked=${x.dec===d.id} disabled=${dis} className=${'sg'+(x.dec===d.id?' on '+(d.id==='adoptar'?'ok':d.id==='espera'?'res':'no'):'')} onClick=${()=>setIni({dec:x.dec===d.id?'':d.id})}>${d.l}</button>`})}</div>
+      ${c==='objecion'&&html`<span className="hint">No se puede adoptar mientras haya una objeción.</span>`}</div></div>`}
+function ReflexSec({st,set,setCol,setPlan,me,who,setWho,mode,go}){const [step,setStep]=useState('comun');
+  const pid=mode==='individual'?me:who;const head=mode==='reunion'&&html`<${WhoTabs} who=${who} setWho=${setWho}/>`;
+  const lead='Preguntas para responder primero en forma individual y luego trabajar en conjunto, con un método que convierte las respuestas en iniciativas compartidas.';
   if(mode==='individual'&&!me)return html`<${Sec} title="Reflexión estratégica" lead=${lead}><${NeedMe} go=${go}/><//>`;
-  if(pid==='comparar')return html`<${Sec} title="Reflexión estratégica" lead="Las respuestas individuales, una al lado de la otra, y la síntesis que acuerda el equipo." aside=${head}>
-    ${REFLEX.map(r=>html`<div className="card" key=${r.id}><p className="q">${r.q}</p><div className="cmp" style=${{marginBottom:'14px'}}>${PEOPLE.map(p=>html`<div key=${p.id}><${Who} id=${p.id}/><${Ans} v=${st.people[p.id].reflex[r.id]}/></div>`)}</div>
-      <${Field} id=${'cr-'+r.id} label="Respuesta colectiva"><${Area} id=${'cr-'+r.id} rows=${3} value=${st.col.reflex[r.id]} onChange=${v=>set(['col','reflex',r.id],v)} ph="Síntesis acordada por el equipo"/><//></div>`)}<//>`;
+  if(pid==='comparar'){const col=st.col;const inis=col.inis;
+    const setIni=(id,patch)=>setCol(c=>({...c,inis:c.inis.map(a=>a.id===id?{...a,...patch}:a)}));
+    const addIni=patch=>{setCol(c=>({...c,inis:[...c.inis,{...emptyIni(uid()),...patch}]}));setStep('inis')};
+    const delIni=id=>setCol(c=>({...c,inis:c.inis.filter(a=>a.id!==id)}));
+    const props=PEOPLE.flatMap(p=>st.people[p.id].propuestas.filter(txt).map(t=>({p:p.id,t})));
+    const used=new Set(inis.map(x=>x.t.trim()));
+    const adopt=inis.filter(x=>x.dec==='adoptar');
+    const plan=id=>st.plan.find(o=>o.id===id&&!o.deleted);
+    const toPlan=x=>{const id=uid();setPlan(pl=>[...pl,{...emptyObj(id),desc:x.t,tipo:'colectivo',resp:x.resp,fecha:x.fecha,prio:x.imp>=4?'Alta':x.imp===3?'Media':x.imp?'Baja':'',esp:x.det,updatedAt:Date.now()}]);setIni(x.id,{planId:id})};
+    const stepper=html`<div className="steps" role="tablist" aria-label="Etapas de la dinámica">${STEPS.map((s,i)=>html`<button key=${s.id} type="button" role="tab" aria-selected=${step===s.id} onClick=${()=>setStep(s.id)}><b>${i+1}. ${s.l}</b><small>${s.d}${s.id==='inis'&&inis.length?' · '+inis.length:''}${s.id==='seg'&&adopt.length?' · '+adopt.length+' adoptadas':''}</small></button>`)}</div>`;
+    const method=html`<details className="card"><summary style=${{cursor:'pointer',fontWeight:600}}>Cómo funciona la dinámica</summary><ol className="method" style=${{marginTop:'14px'}}>
+      <li>Cada integrante responde las nueve preguntas y anota hasta tres propuestas, a solas y antes de la reunión.</li>
+      <li>En la reunión se leen las respuestas pregunta por pregunta, sin interrumpir ni debatir todavía.</li>
+      <li>Se escribe una síntesis común de cada pregunta: lo que compartimos y lo que vemos distinto.</li>
+      <li>Se acuerda una visión a diciembre de 2027 y las reglas con las que vamos a trabajar juntos.</li>
+      <li>De las síntesis y las propuestas salen las iniciativas. Cada una se puntúa por impacto y esfuerzo.</li>
+      <li>Se decide por consentimiento: una iniciativa se adopta si nadie tiene una objeción fundada.</li>
+      <li>Cada iniciativa adoptada tiene responsable, primer paso y fecha, y pasa al plan 2027.</li>
+      <li>El avance se revisa en las reuniones periódicas de socios y en cada revisión trimestral.</li></ol></details>`;
+    let body;
+    if(step==='comun')body=RBLOCKS.map(b=>html`<div key=${b.id} style=${{display:'grid',gap:'14px'}}><div className="block-h"><h2>${b.t}</h2><span className="note">${b.d}</span></div>
+      ${b.q.map(id=>{const r=REFLEX.find(x=>x.id===id);return html`<div className="card" key=${id}><p className="q">${r.q}</p><div className="cmp" style=${{marginBottom:'14px'}}>${PEOPLE.map(p=>html`<div key=${p.id}><${Who} id=${p.id}/><${Ans} v=${st.people[p.id].reflex[id]}/></div>`)}</div>
+        <${Field} id=${'cr-'+id} label="Síntesis común" hint="Lo que compartimos y lo que vemos distinto."><${Area} id=${'cr-'+id} rows=${3} value=${col.reflex[id]} onChange=${v=>set(['col','reflex',id],v)} ph="Síntesis acordada por el equipo"/><//>
+        ${b.id!=='rumbo'&&html`<button type="button" className="btn ghost" onClick=${()=>addIni({origen:id})}>Proponer una iniciativa a partir de esta pregunta</button>`}</div>`})}</div>`);
+    else if(step==='vision')body=html`<div className="card"><h3>Lo que dijimos sobre el rumbo</h3><div className="grid3" style=${{marginTop:'6px'}}>${RBLOCKS[2].q.map(id=>html`<div key=${id}><p className="lab">${REFLEX.find(r=>r.id===id).q}</p><${Ans} v=${col.reflex[id]}/></div>`)}</div>
+        ${!RBLOCKS[2].q.some(id=>txt(col.reflex[id]))&&html`<p className="note" style=${{marginTop:'8px'}}>Las síntesis se completan en la etapa 1, bloque «Hacia dónde vamos».</p>`}</div>
+      <div className="card"><${Field} id="vis" label="Visión compartida a diciembre de 2027" hint="Una o dos frases que describan el estudio que queremos ser dentro de un año. Sirve para decidir qué iniciativas adoptar."><${Area} id="vis" rows=${3} value=${col.vision} onChange=${v=>set(['col','vision'],v)} ph="Redactada y aceptada por los tres"/><//>
+        <${Field} id="prin" label="Reglas para trabajar juntos" hint="Cómo tomamos decisiones, cómo nos comunicamos, cómo repartimos el trabajo y qué hacemos cuando un acuerdo no se cumple."><${Area} id="prin" rows=${5} value=${col.principios} onChange=${v=>set(['col','principios'],v)} ph="Una regla por línea"/><//></div>`;
+    else if(step==='inis')body=html`
+      ${props.length>0&&html`<div className="card"><h3>Propuestas traídas por cada integrante</h3><ul className="list" style=${{listStyle:'none',paddingLeft:0,gap:'8px'}}>${props.map((o,k)=>html`<li key=${k} className="row" style=${{justifyContent:'space-between',borderTop:'1px solid var(--line)',paddingTop:'8px'}}><span><${Who} id=${o.p}/> ${o.t}</span>
+        ${used.has(o.t.trim())?html`<span className="tag soft">Ya incorporada</span>`:html`<button type="button" className="btn ghost" onClick=${()=>addIni({t:o.t,origen:'propuesta'})}>Sumar como iniciativa</button>`}</li>`)}</ul></div>`}
+      <${Matrix} inis=${inis}/>
+      ${inis.length===0&&html`<p className="none">Sin iniciativas todavía. Agregalas desde las síntesis de la etapa 1, desde las propuestas o con el botón de abajo.</p>`}
+      ${inis.map((x,i)=>html`<${IniCard} key=${x.id} x=${x} i=${i} setIni=${p=>setIni(x.id,p)} del=${()=>delIni(x.id)}/>`)}
+      <div className="row"><button type="button" className="btn pri" onClick=${()=>addIni({})}>Agregar iniciativa</button></div>`;
+    else body=html`<div className="card"><h3>Iniciativas adoptadas</h3>
+        ${adopt.length===0?html`<p className="none">Todavía no hay iniciativas adoptadas. Se deciden en la etapa 3.</p>`:adopt.map(x=>{const o=plan(x.planId);const k='seg-'+x.id;return html`<div key=${x.id} className="ini" style=${{marginTop:'12px'}}>
+          <div className="ih"><b>${inis.indexOf(x)+1}. ${txt(x.t)?x.t:'Sin título'}</b>${o?html`<span className="tag acc">En el plan: ${o.estado.toLowerCase()} · ${o.av} %</span>`:html`<span className="tag">Fuera del plan</span>`}</div>
+          <div className="grid3"><${Field} id=${k+'r'} label="Responsable"><${Sel} id=${k+'r'} value=${x.resp} onChange=${v=>setIni(x.id,{resp:v})} empty="Elegir" opts=${[...PEOPLE.map(p=>({id:p.id,l:p.name})),{id:'todos',l:'Los tres integrantes'}]}/><//>
+            <${Field} id=${k+'p'} label="Primer paso"><${Inp} id=${k+'p'} value=${x.paso} onChange=${v=>setIni(x.id,{paso:v})}/><//>
+            <${Field} id=${k+'f'} label="Fecha"><${Inp} id=${k+'f'} type="date" value=${x.fecha} onChange=${v=>setIni(x.id,{fecha:v})}/><//></div>
+          <div className="row">${o?html`<button type="button" className="btn ghost" onClick=${()=>go('plan')}>Ver en la planificación 2027</button>`:html`<button type="button" className="btn acc" disabled=${!txt(x.t)} onClick=${()=>toPlan(x)}>Pasar al plan 2027</button>`}
+            ${!o&&html`<span className="note">Se crea un objetivo colectivo con estos datos; después se completa el indicador y la categoría en la planificación.</span>`}</div></div>`})}</div>
+      <div className="card"><h3>Ritmo de trabajo conjunto</h3><p className="note" style=${{marginBottom:'12px'}}>Una reunión breve y fija de socios para que lo acordado no quede en el papel.</p>
+        <div className="grid2"><${Field} id="rf" label="Frecuencia de la reunión de socios"><${Sel} id="rf" value=${col.ritmo.frec} onChange=${v=>set(['col','ritmo','frec'],v)} empty="Elegir" opts=${FREC.map(f=>({id:f,l:f}))}/><//>
+          <${Field} id="rc" label="Día y horario"><${Inp} id="rc" value=${col.ritmo.cuando} onChange=${v=>set(['col','ritmo','cuando'],v)}/><//></div>
+        <${Field} id="rt" label="Orden del día fijo" hint="Los puntos que se repasan siempre, en el mismo orden."><${Area} id="rt" rows=${4} value=${col.ritmo.temario} onChange=${v=>set(['col','ritmo','temario'],v)} ph=${'Por ejemplo: avance de las iniciativas adoptadas; vencimientos y carga de trabajo; números del mes; conversaciones pendientes'}/><//>
+        <p className="lab" style=${{margin:'4px 0 6px'}}>Revisiones trimestrales</p><p>${QS.map(q=>q.label+': '+(fmtD(col.rev['t'+q.id])||'a definir')).join(' · ')}</p>
+        <button type="button" className="btn ghost" style=${{marginTop:'8px'}} onClick=${()=>go('informe')}>Definir fechas en el informe final</button></div>`;
+    return html`<${Sec} title="Dinámica de reflexión estratégica" lead="Del diagnóstico individual a las iniciativas que el estudio adopta en conjunto, en cuatro etapas." aside=${head}>${method}${stepper}${body}<//>`}
   const p=st.people[pid];
   return html`<${Sec} title="Reflexión estratégica" lead=${lead} aside=${head}><${Pend} p=${p} pid=${pid} sec="reflexion"/>
-    ${REFLEX.map(r=>html`<div className="card" key=${r.id}><p className="q">${r.q}</p><${Area} id=${'r-'+r.id} rows=${3} value=${p.reflex[r.id]} onChange=${v=>set(['people',pid,'reflex',r.id],v)}/></div>`)}<//>`}
+    ${RBLOCKS.map(b=>html`<div key=${b.id} style=${{display:'grid',gap:'14px'}}><div className="block-h"><h2>${b.t}</h2><span className="note">${b.d}</span></div>
+      ${b.q.map(id=>{const r=REFLEX.find(x=>x.id===id);return html`<div className="card" key=${id}><p className="q">${r.q}</p><${Area} id=${'r-'+id} rows=${3} value=${p.reflex[id]} onChange=${v=>set(['people',pid,'reflex',id],v)}/></div>`})}</div>`)}
+    <div className="card"><h3>Mis propuestas para trabajar en conjunto</h3><p className="note" style=${{marginBottom:'12px'}}>Hasta tres ideas concretas que te gustaría que el estudio encare en 2027. En la reunión se suman como iniciativas, se priorizan y se deciden entre los tres.</p>
+      ${[0,1,2].map(i=>html`<${Field} key=${i} id=${'pr'+i} label=${'Propuesta '+(i+1)}><${Inp} id=${'pr'+i} value=${p.propuestas[i]} onChange=${v=>set(['people',pid,'propuestas',i],v)}/><//>`)}</div><//>`}
 
 function Dashboard({st,mode,me,go}){const pids=mode==='individual'?(me?[me]:[]):PEOPLE.map(p=>p.id);
   if(!pids.length)return html`<${Sec} title="Tablero general"><${NeedMe} go=${go}/><//>`;
@@ -698,7 +827,7 @@ function Report({st,pids,mode}){const an=analytics(st,pids);const r=econCalc(st.
   const T=v=>txt(v)?html`<p>${v}</p>`:html`<p className="muted">Sin completar</p>`;const R=v=>v==null?'–':v+'/10';
   const resp={};plan.forEach(o=>{const k=o.resp||'';(resp[k]=resp[k]||[]).push(o)});
   return html`<article className="report" id="report">
-    <div className="rhead"><div><div className="rfirm">Gallo & Asociados – Estudio Jurídico</div><h1>Balance anual 2026 y plan estratégico 2027</h1>
+    <div className="rhead"><div>${st.col.logo&&html`<img className="rlogo" src=${st.col.logo} alt="Gallo & Asociados"/>`}<div className="rfirm">Gallo & Asociados – Estudio Jurídico</div><h1>Balance anual 2026 y plan estratégico 2027</h1>
       <div className="rsub">${mode==='individual'?'Informe individual de '+PN(pids[0]):'Integrantes: Sebastián, Gian y Diego'}</div></div>
       <div className="rsub">${txt(st.col.lugar)?st.col.lugar:''}${txt(st.col.lugar)&&st.col.fecha?', ':''}${fmtD(st.col.fecha)}</div></div>
     <h2>1. Balance anual</h2>
@@ -730,6 +859,11 @@ function Report({st,pids,mode}){const an=analytics(st,pids);const r=econCalc(st.
       ${COMMIT.map(g=>{const it=p.comp[g.id].filter(c=>txt(c.t));return it.length?html`<div key=${g.id}><b>${g.label}</b><ul>${it.map((c,i)=>html`<li key=${i}>${c.t} (${(CEST.find(x=>x.id===c.e)||CEST[0]).l.toLowerCase()})</li>`)}</ul></div>`:null})}</div>`})}
     ${mode==='reunion'&&html`<h2>6. Acuerdos colectivos</h2>
     ${st.col.acuerdos.filter(a=>txt(a.t)).length?html`<div className="rwrap"><table><thead><tr><th>Acuerdo</th><th>Responsable</th><th>Plazo</th></tr></thead><tbody>${st.col.acuerdos.filter(a=>txt(a.t)).map(a=>html`<tr key=${a.id}><td>${a.t}</td><td>${a.resp?PN(a.resp):'–'}</td><td>${fmtD(a.plazo)||'–'}</td></tr>`)}</tbody></table></div>`:html`<p className="muted">Sin acuerdos registrados.</p>`}
+    ${txt(st.col.vision)&&html`<h3>Visión compartida a diciembre de 2027</h3><p>${st.col.vision}</p>`}
+    ${txt(st.col.principios)&&html`<h3>Reglas para trabajar juntos</h3><p>${st.col.principios}</p>`}
+    ${st.col.inis.filter(x=>x.dec==='adoptar'&&txt(x.t)).length>0&&html`<h3>Iniciativas conjuntas adoptadas</h3><div className="rwrap"><table><thead><tr><th>Iniciativa</th><th>Prioridad</th><th>Responsable</th><th>Primer paso</th><th>Fecha</th></tr></thead><tbody>${st.col.inis.filter(x=>x.dec==='adoptar'&&txt(x.t)).map(x=>html`<tr key=${x.id}><td>${x.t}</td><td>${(quad(x)||{l:'–'}).l}</td><td>${x.resp?PN(x.resp):'–'}</td><td>${x.paso||'–'}</td><td>${fmtD(x.fecha)||'–'}</td></tr>`)}</tbody></table></div>`}
+    ${st.col.inis.filter(x=>x.dec==='espera'&&txt(x.t)).length>0&&html`<p><b>Iniciativas en espera:</b> ${st.col.inis.filter(x=>x.dec==='espera'&&txt(x.t)).map(x=>x.t).join('; ')}.</p>`}
+    ${(st.col.ritmo.frec||txt(st.col.ritmo.cuando)||txt(st.col.ritmo.temario))&&html`<h3>Reunión de socios</h3><p>${[st.col.ritmo.frec,st.col.ritmo.cuando].filter(txt).join(', ')}</p>${txt(st.col.ritmo.temario)&&html`<p>${st.col.ritmo.temario}</p>`}`}
     ${REFLEX.filter(x=>txt(st.col.reflex[x.id])).map(x=>html`<div key=${x.id}><h3>${x.q}</h3><p>${st.col.reflex[x.id]}</p></div>`)}
     ${txt(st.col.conclusiones)&&html`<h3>Conclusiones generales</h3><p>${st.col.conclusiones}</p>`}`}
     <h2>${mode==='reunion'?'7':'6'}. Plan de acción 2027</h2>
@@ -770,7 +904,17 @@ function InformeSec({st,set,setCol,mode,me,go,saveFile,toast}){const pids=mode==
   <//>`}
 
 /* ---------- Datos y archivos ---------- */
-function DatosSec({st,mode,me,saveFile,importText,undo,canUndo,cloud,entregar,traer,publicar,ask,reset,toast}){
+function LogoCard({st,setCol,toast}){const ref=useRef(null);
+  const onFile=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+    try{let url;if(f.type==='image/svg+xml'){if(f.size>300000){toast('El archivo SVG es demasiado grande (máximo 300 KB).');return}url=await new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=ko;r.readAsDataURL(f)})}
+      else{const bmp=await createImageBitmap(f);const k=Math.min(1,480/bmp.width,240/bmp.height);const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);url=c.toDataURL('image/png')}
+      setCol(c=>({...c,logo:url}));toast('Logo cargado.')}catch(x){toast('No se pudo leer la imagen. Probá con un PNG, JPG o SVG.')}};
+  return html`<div className="card"><h3>Logo del estudio</h3><p style=${{marginBottom:'10px'}}>Se muestra en el costado de la herramienta y en el encabezado del informe. Conviene una versión horizontal sobre fondo blanco o transparente (PNG o SVG). Viaja dentro del archivo consolidado.</p>
+    <div className="row">${st.col.logo&&html`<img src=${st.col.logo} alt="Logo actual" style=${{maxHeight:'56px',maxWidth:'220px',border:'1px solid var(--line)',padding:'6px',background:'#fff'}}/>`}
+    <input ref=${ref} type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" style=${{display:'none'}} onChange=${onFile}/>
+    <button type="button" className="btn" onClick=${()=>ref.current&&ref.current.click()}>${st.col.logo?'Cambiar logo':'Cargar logo'}</button>
+    ${st.col.logo&&html`<button type="button" className="btn ghost" onClick=${()=>setCol(c=>({...c,logo:''}))}>Quitar</button>`}</div></div>`}
+function DatosSec({st,setCol,mode,me,saveFile,importText,undo,canUndo,cloud,entregar,traer,publicar,ask,reset,toast}){
   const fileRef=useRef(null);const [paste,setPaste]=useState('');const [show,setShow]=useState(false);
   const indiv=me?payloadInd(st,me):null;const all=payloadAll(st);
   const onFiles=async e=>{const fs=[...e.target.files];e.target.value='';const texts=[];for(const f of fs){try{texts.push({name:f.name,t:await f.text()})}catch(x){toast('No se pudo leer '+f.name)}}importText(texts)};
@@ -783,9 +927,9 @@ function DatosSec({st,mode,me,saveFile,importText,undo,canUndo,cloud,entregar,tr
     <div className="grid2">
       <div className="card"><h3>Exportar</h3>
         ${mode==='individual'?html`<p style=${{marginBottom:'10px'}}>El archivo individual contiene solo el perfil de ${me?PN(me):'quien completa'}, el plan 2027 y los datos económicos del estudio. No incluye las respuestas de los demás.</p>
-          <button type="button" className="btn gold" disabled=${!me} onClick=${()=>saveFile('evaluacion-2026-'+me+'.json',JSON.stringify(indiv,null,1))}>Exportar mi evaluación</button>`
+          <button type="button" className="btn acc" disabled=${!me} onClick=${()=>saveFile('evaluacion-2026-'+me+'.json',JSON.stringify(indiv,null,1))}>Exportar mi evaluación</button>`
         :html`<p style=${{marginBottom:'10px'}}>El archivo consolidado contiene las tres evaluaciones, el consenso, los acuerdos y el plan. Conviene guardarlo después de la reunión y en cada revisión trimestral.</p>
-          <div className="row"><button type="button" className="btn gold" onClick=${()=>saveFile('balance-2026-consolidado.json',JSON.stringify(all,null,1))}>Exportar consolidado</button></div>`}
+          <div className="row"><button type="button" className="btn acc" onClick=${()=>saveFile('balance-2026-consolidado.json',JSON.stringify(all,null,1))}>Exportar consolidado</button></div>`}
         <div className="row" style=${{marginTop:'10px'}}><button type="button" className="btn" onClick=${()=>saveFile('plan-2027.csv',csv())}>Exportar plan 2027 (CSV)</button>
         <button type="button" className="btn ghost" onClick=${()=>copy(JSON.stringify(mode==='individual'?indiv:all))} disabled=${mode==='individual'&&!me}>Copiar como texto</button></div>
         ${show&&html`<textarea className="ta" readOnly=${true} rows=${6} style=${{marginTop:'10px'}} value=${JSON.stringify(mode==='individual'?indiv:all)} onFocus=${e=>e.target.select()}></textarea>`}</div>
@@ -795,9 +939,10 @@ function DatosSec({st,mode,me,saveFile,importText,undo,canUndo,cloud,entregar,tr
         <${Field} id="paste" label="O pegá el texto de un archivo"><textarea id="paste" className="ta" rows=${3} value=${paste} onChange=${e=>setPaste(e.target.value)} placeholder="Contenido JSON"></textarea><//>
         <button type="button" className="btn" disabled=${!paste.trim()} onClick=${()=>{importText([{name:'texto pegado',t:paste}]);setPaste('')}}>Importar texto</button></div>
     </div>
+    <${LogoCard} st=${st} setCol=${setCol} toast=${toast}/>
     <div className="card"><h3>Entrega en línea</h3>
       ${cloud.ready?html`<p style=${{marginBottom:'10px'}}>Alternativa a los archivos cuando los tres usan esta página con su propia cuenta y permiso de colaborador o editor. Lo que se entrega queda visible para quienes abran la página, así que conviene entregar al comenzar la reunión.</p>
-        <div className="row">${mode==='individual'?html`<button type="button" className="btn gold" disabled=${!me} onClick=${entregar}>Entregar mi evaluación</button>`:html`<button type="button" className="btn gold" onClick=${traer}>Traer evaluaciones entregadas</button><button type="button" className="btn" onClick=${publicar}>Publicar consolidado</button>`}</div>
+        <div className="row">${mode==='individual'?html`<button type="button" className="btn acc" disabled=${!me} onClick=${entregar}>Entregar mi evaluación</button>`:html`<button type="button" className="btn acc" onClick=${traer}>Traer evaluaciones entregadas</button><button type="button" className="btn" onClick=${publicar}>Publicar consolidado</button>`}</div>
         <p className="note" style=${{marginTop:'8px'}}>Tu trabajo, además, se guarda en una copia privada de tu cuenta que solo vos ves.</p>`
       :html`<p className="note">No disponible en esta vista. Usá la exportación e importación de archivos.</p>`}</div>
     <div className="card plain"><h3>Reiniciar</h3><p style=${{marginBottom:'10px'}}>Borra todo lo cargado en este navegador. Exportá antes un archivo si querés conservarlo.</p>
@@ -879,23 +1024,23 @@ function App({init}){const [st,setSt]=useState(init.st);const stRef=useRef(st);s
     case 'equipo':page=html`<${TeamSec} ...${props}/>`;break;
     case 'plan':page=html`<${PlanSec} st=${st} setPlan=${setPlan} mode=${mode} me=${me} ask=${ask}/>`;break;
     case 'compromisos':page=html`<${CompSec} ...${props}/>`;break;
-    case 'reflexion':page=html`<${ReflexSec} ...${props}/>`;break;
+    case 'reflexion':page=html`<${ReflexSec} ...${props} setCol=${setCol} setPlan=${setPlan}/>`;break;
     case 'tablero':page=html`<${Dashboard} st=${st} mode=${mode} me=${me} go=${go}/>`;break;
     case 'informe':page=html`<${InformeSec} st=${st} set=${set} setCol=${setCol} mode=${mode} me=${me} go=${go} saveFile=${saveFile} toast=${toast}/>`;break;
-    case 'datos':page=html`<${DatosSec} st=${st} mode=${mode} me=${me} saveFile=${saveFile} importText=${importText} undo=${undo} canUndo=${canUndo} cloud=${cloud} entregar=${entregar} traer=${traer} publicar=${publicar} ask=${ask} reset=${reset} toast=${toast}/>`;break;
+    case 'datos':page=html`<${DatosSec} st=${st} setCol=${setCol} mode=${mode} me=${me} saveFile=${saveFile} importText=${importText} undo=${undo} canUndo=${canUndo} cloud=${cloud} entregar=${entregar} traer=${traer} publicar=${publicar} ask=${ask} reset=${reset} toast=${toast}/>`;break;
     default:page=html`<${Inicio} st=${st} setUI=${setUI} ask=${ask} go=${go} an=${an}/>`}
   const hhmm=t=>t?new Date(t).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}):'';
   return html`<div className="app">
-    <div className="topbar"><span className="bname">Gallo & Asociados</span><button type="button" aria-expanded=${drawer} aria-controls="side" onClick=${()=>setDrawer(!drawer)}>${drawer?'Cerrar':'Menú'}</button></div>
+    <div className="topbar"><span className="tl">${st.col.logo&&html`<img src=${st.col.logo} alt=""/>`}<span className="bname">Gallo & Asociados</span></span><button type="button" aria-expanded=${drawer} aria-controls="side" onClick=${()=>setDrawer(!drawer)}>${drawer?'Cerrar':'Menú'}</button></div>
     <nav id="side" className=${'side'+(drawer?' open':'')} aria-label="Secciones">
-      <div className="brand"><div className="mono">G&A</div><div><div className="bname">Gallo & Asociados</div><div className="bsub">Estudio Jurídico</div></div></div>
+      <div className="brand">${st.col.logo?html`<img className="logo" src=${st.col.logo} alt="Gallo & Asociados, Estudio Jurídico"/>`:html`<div className="lockup"><div className="mono" aria-hidden="true">G&A</div><div><div className="bname">Gallo & Asociados</div><div className="bsub">Estudio Jurídico</div></div></div>`}</div>
       <div className="modebox"><b>${mode==='individual'?'Modo individual':'Modo reunión colectiva'}</b>${mode==='individual'?(me?'Perfil de '+PN(me):'Sin perfil elegido'):'Sebastián, Gian y Diego'}</div>
       <ul className="nav">${SECTIONS.map(s=>{let badge='';if(s.ck&&mode==='individual'&&me){const L=myChecks.filter(c=>c.sec===s.ck);const d=L.filter(c=>c.ok).length;badge=html`<small className=${d===L.length?'ok':''}>${d}/${L.length}</small>`}
         if(s.id==='plan'&&an.plan.length)badge=html`<small>${an.plan.length}</small>`;
         return html`<li key=${s.id}><a href=${'#'+s.id} aria-current=${route===s.id?'page':undefined} onClick=${e=>{e.preventDefault();go(s.id)}}><span>${s.label}</span>${badge}</a></li>`})}</ul>
       <div className="saved">${saved.localOk?(saved.local?'Guardado en este navegador a las '+hhmm(saved.local):'Los cambios se guardan automáticamente'):'Este navegador no permite guardar: exportá un archivo.'}${cloud.ready&&html`<br/>${saved.cloud?'Copia privada en tu cuenta a las '+hhmm(saved.cloud):'Copia privada en tu cuenta activa'}`}</div>
     </nav>
-    ${drawer&&html`<div className="modal" style=${{background:'rgba(0,0,0,.4)',zIndex:35}} onClick=${()=>setDrawer(false)}></div>`}
+    ${drawer&&html`<div className="modal" style=${{background:'rgba(20,28,40,.25)',zIndex:35}} onClick=${()=>setDrawer(false)}></div>`}
     <main className="main">${page}</main>
     ${modal&&html`<div className="modal" role="dialog" aria-modal="true" aria-labelledby="mt" onClick=${e=>{if(e.target===e.currentTarget)setModal(null)}}><div><h2 id="mt">${modal.title}</h2>${typeof modal.body==='string'?html`<p>${modal.body}</p>`:modal.body}
       <div className="row" style=${{justifyContent:'flex-end'}}>${modal.actions.map((a,i)=>html`<button key=${i} type="button" className=${'btn'+(a.pri?' pri':'')} onClick=${()=>{if(!a.keep)setModal(null);a.fn&&a.fn()}}>${a.l}</button>`)}</div></div></div>`}

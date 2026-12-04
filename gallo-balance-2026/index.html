@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Balance Gallo &amp; Asociados</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: formal, sober, executive; a firm's internal minute book
+   IDEA the bound annual minute book of a law firm: ruled pages, gilt edge, a signature page at the end
+   PICTURE the live working instrument itself: forms, radar of the three perspectives, progress of the plan
+   COLOUR white paper and black ink, greys for rules, a restrained gilt gold for what matters; black binding as sidebar
+   TYPE Cormorant Garamond for headings + Source Sans 3 for text and data
+   LAYOUT black sidebar index on desktop, content column up to 1100px; below 900px a top bar with a drawer */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f0f0f);--panel:light-dark(#f5f5f4,#171717);--panel2:light-dark(#ebebea,#222222);
+--ink:light-dark(#141414,#ececec);--mute:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#d8d8d8,#303030);
+--gold:light-dark(#8f6f24,#c9a34b);--goldbg:color-mix(in srgb,var(--gold) 14%,var(--bg));
+--p1:var(--gold);--p2:var(--ink);--p3:light-dark(#8c8c8c,#7a7a7a);
+--side:#0c0c0c;--sideink:#e8e8e8;--sidemute:#9a9a9a;--sidegold:#c9a34b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,"Times New Roman",serif;font-weight:600;letter-spacing:-.01em;margin:0;line-height:1.1}
+h1{font-size:clamp(32px,4.4vw,46px);text-wrap:balance}
+h2{font-size:28px}
+h3{font-size:22px}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.app{display:grid;grid-template-columns:272px minmax(0,1fr);min-height:100vh}
+.side{background:var(--side);color:var(--sideink);position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;padding:28px 0 18px;border-right:1px solid #000}
+.brand{padding:0 24px 22px;display:flex;gap:14px;align-items:center;border-bottom:1px solid #262626}
+.mono{flex:none;width:48px;height:48px;border:1px solid var(--sidegold);color:var(--sidegold);display:grid;place-items:center;font:600 19px "Cormorant Garamond",Georgia,serif}
+.bname{font:600 21px/1.1 "Cormorant Garamond",Georgia,serif;color:#fff}
+.bsub{font-size:13px;color:var(--sidemute)}
+.modebox{margin:16px 24px 6px;padding:10px 12px;border:1px solid #2a2a2a;font-size:14px;color:var(--sidemute)}
+.modebox b{color:#fff;font-weight:600;display:block}
+.nav{list-style:none;margin:10px 0;padding:0}
+.nav a{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:8px 24px;color:var(--sideink);text-decoration:none;font-size:15px;border-left:3px solid transparent}
+.nav a:hover{background:#171717}
+.nav a[aria-current=page]{border-left-color:var(--sidegold);background:#161616;color:#fff}
+.nav small{font-size:13px;color:var(--sidemute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.nav small.ok{color:var(--sidegold)}
+.saved{margin-top:auto;padding:14px 24px 0;font-size:13px;color:var(--sidemute);border-top:1px solid #262626}
+.topbar{display:none}
+.main{padding:36px max(4vw,16px) 80px;max-width:1180px;width:100%}
+.sec{display:grid;gap:22px}
+.sh{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;padding-bottom:18px;border-bottom:2px solid var(--ink)}
+.sh .lead{color:var(--mute);margin-top:8px;max-width:68ch}
+.card{background:var(--panel);border:1px solid var(--line);padding:20px}
+.card.plain{background:var(--bg)}
+.card h3{margin-bottom:10px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:12px}
+.kpi{border:1px solid var(--line);border-top:3px solid var(--gold);padding:14px 16px;background:var(--bg)}
+.kpi .v{font:600 clamp(30px,3.6vw,40px)/1 "Cormorant Garamond",Georgia,serif;font-variant-numeric:lining-nums;white-space:nowrap}
+.kpi .l{font-size:14px;color:var(--mute);margin-top:6px}
+.field{display:grid;gap:6px;margin-bottom:16px}
+.field:last-child{margin-bottom:0}
+.lab{font-weight:600}
+.req{color:var(--gold)}
+.hint{font-size:14px;color:var(--mute)}
+.err{font-size:14px;color:light-dark(#9b1c1c,#ff8a80)}
+.has-err .in,.has-err .ta,.has-err select{border-color:light-dark(#9b1c1c,#ff8a80)}
+.in,.ta,select{width:100%;font-size:16px;padding:10px 12px;border:1px solid light-dark(#bdbdbd,#444);background:var(--bg);border-radius:2px;min-height:44px}
+.ta{resize:vertical;field-sizing:content;min-height:5.2em;line-height:1.5}
+.in.num{max-width:16em;text-align:right;font-variant-numeric:tabular-nums}
+.rate{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;max-width:520px}
+.rb{min-height:44px;border:1px solid light-dark(#c4c4c4,#444);background:var(--bg);cursor:pointer;font-weight:600;font-variant-numeric:tabular-nums;padding:0}
+.rb.fill{background:var(--goldbg);border-color:var(--gold)}
+.rb.on{background:var(--gold);color:light-dark(#fff,#111);border-color:var(--gold)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.sg,.chip,.btn,.tab{min-height:44px;padding:8px 14px;border:1px solid light-dark(#c4c4c4,#444);background:var(--bg);cursor:pointer;border-radius:2px}
+.sg.on.st-cumplido{background:var(--gold);border-color:var(--gold);color:light-dark(#fff,#111)}
+.sg.on.st-parcial{background:var(--goldbg);border-color:var(--gold)}
+.sg.on.st-incumplido{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.sg.on.st-na{background:var(--panel2);border-style:dashed}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn{font-weight:600}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.gold{background:var(--gold);color:light-dark(#fff,#111);border-color:var(--gold)}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tabs{display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--line);width:fit-content;max-width:100%}
+.tab{border:0;border-right:1px solid var(--line);background:var(--bg)}
+.tab:last-child{border-right:0}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.tag{display:inline-block;font-size:13px;padding:2px 8px;border:1px solid var(--line);white-space:nowrap}
+.tag.st-cumplido{background:var(--gold);border-color:var(--gold);color:light-dark(#fff,#111)}
+.tag.st-parcial{background:var(--goldbg);border-color:var(--gold)}
+.tag.st-incumplido{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tag.st-na{border-style:dashed;color:var(--mute)}
+.tag.none{color:var(--mute)}
+.bar{height:8px;background:var(--panel2);position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--gold)}
+.pend{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+.pend ul{margin:6px 0 0;padding-left:18px}
+.ans{white-space:pre-wrap;overflow-wrap:anywhere}
+.none{color:var(--mute);font-style:italic}
+.who{font-weight:600;display:flex;align-items:center;gap:8px}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block}
+.cmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.cmp>div{border-top:2px solid var(--line);padding-top:10px;display:grid;gap:6px;align-content:start}
+.q{font:600 21px/1.2 "Cormorant Garamond",Georgia,serif;margin-bottom:12px}
+.note{font-size:14px;color:var(--mute)}
+.notice{border-left:3px solid var(--gold);background:var(--goldbg);padding:12px 16px}
+.fig{position:relative;min-height:400px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:var(--panel);stroke-width:4px;fill:var(--ink);font-size:13px}
+.legend{display:flex;flex-wrap:wrap;gap:8px}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top}
+.tbl th{font-weight:600;font-size:14px;color:var(--mute)}
+.tbl td.n,.tbl th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.ecorow{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.ecobars{display:grid;gap:4px}
+.ecobars .b{height:12px;background:var(--p3)}
+.ecobars .b.f{background:var(--gold)}
+.ecov{font-size:14px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.obj{border:1px solid var(--line);background:var(--bg)}
+.objh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:14px 16px;cursor:pointer;width:100%;text-align:left;border:0;background:transparent}
+.objh .t{font-weight:600}
+.objh .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.objb{padding:4px 16px 18px;border-top:1px solid var(--line)}
+.qcol{display:grid;gap:10px}
+.qhead{display:flex;justify-content:space-between;gap:10px;align-items:baseline;border-bottom:1px solid var(--ink);padding-bottom:6px}
+.smart{display:grid;gap:6px}
+.smart label{display:flex;gap:10px;align-items:flex-start;min-height:32px}
+.smart input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--gold)}
+.stage{border:1px solid var(--line);padding:18px;display:grid;gap:10px;align-content:start;background:var(--bg)}
+.stage .n{font:600 34px/1 "Cormorant Garamond",Georgia,serif;color:var(--gold)}
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pick button{min-height:64px;font:600 22px "Cormorant Garamond",Georgia,serif}
+.pick button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;z-index:50}
+.modal>div{background:var(--bg);border:1px solid var(--line);border-top:3px solid var(--gold);max-width:640px;width:100%;max-height:90vh;overflow:auto;padding:22px;display:grid;gap:14px}
+.toast{position:fixed;right:16px;bottom:16px;background:var(--ink);color:var(--bg);padding:12px 16px;max-width:min(420px,calc(100vw - 32px));z-index:60}
+.list{margin:0;padding-left:18px;display:grid;gap:4px}
+.tc{display:grid;gap:18px}
+.split{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
+.ring{display:flex;align-items:center;gap:12px}
+@media (max-width:900px){
+.app{grid-template-columns:minmax(0,1fr)}
+.side{position:fixed;inset:0 auto 0 0;width:min(300px,86vw);z-index:40;transform:translateX(-102%);transition:transform .2s}
+.side.open{transform:none}
+.topbar{display:flex;position:sticky;top:0;z-index:30;background:var(--side);color:#fff;align-items:center;justify-content:space-between;padding:8px 16px;gap:12px}
+.topbar .bname{font-size:19px}
+.topbar button{min-height:44px;background:transparent;color:#fff;border:1px solid #444;padding:6px 14px}
+.main{padding-top:24px}
+.grid3,.split{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:720px){.cmp{grid-template-columns:minmax(0,1fr)}.grid2{grid-template-columns:minmax(0,1fr)}.ecorow{grid-template-columns:minmax(0,1fr) auto}.ecorow .ecobars{grid-column:1/-1;grid-row:2}.fig{min-height:340px}}
+@media (max-width:600px){.tbl{font-size:13px}.tbl th,.tbl td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}.pick{grid-template-columns:minmax(0,1fr)}.rb{font-size:14px}}
+@media (prefers-reduced-motion:reduce){.side{transition:none}}
+@media print{.side,.topbar,.noprint,.toast,.modal{display:none!important}.app{display:block}.main{padding:0;max-width:none}body{background:#fff;color:#000}}
+</style>
+<style id="rcss">
+.report{background:#fff;color:#111;font:15px/1.5 "Source Sans 3",system-ui,sans-serif;padding:48px clamp(20px,5vw,56px);border:1px solid #d0d0d0;max-width:900px}
+.report h1,.report h2,.report h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;color:#111;margin:0}
+.report .rhead{border-bottom:2px solid #111;padding-bottom:16px;margin-bottom:24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-end}
+.report .rfirm{font:600 24px/1.1 "Cormorant Garamond",Georgia,serif}
+.report .rsub{color:#555;font-size:14px}
+.report h1{font-size:34px;line-height:1.1;margin:6px 0 4px}
+.report h2{font-size:24px;margin:30px 0 10px;padding-bottom:4px;border-bottom:1px solid #8f6f24;break-after:avoid}
+.report h3{font-size:19px;margin:16px 0 6px}
+.report p{margin:0 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.report table{width:100%;border-collapse:collapse;margin:8px 0 12px;font-size:13.5px}
+.report th,.report td{border:1px solid #cfcfcf;padding:6px 7px;text-align:left;vertical-align:top}
+.report th{background:#f2f2f2;font-weight:600}
+.report td.n{text-align:right;white-space:nowrap}
+.report .rk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0 12px}
+.report .rk div{border:1px solid #cfcfcf;border-top:3px solid #8f6f24;padding:8px 10px}
+.report .rk b{display:block;font:600 26px/1.1 "Cormorant Garamond",Georgia,serif}
+.report .muted{color:#666;font-style:italic}
+.report ul{margin:4px 0 10px;padding-left:20px}
+.report .sig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:64px}
+.report .sig div{border-top:1px solid #111;padding-top:8px;text-align:center}
+.report .sig small{display:block;color:#555}
+.report .rwrap{overflow-x:auto}
+@media print{.report{border:0;padding:0;max-width:none}.report h2{break-after:avoid}.report tr,.report .sig{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div id="root"><p style="padding:24px">Cargando la herramienta de balance y planificación…</p></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/htm@3.1.1/dist/htm.umd.js"></script>
+<script>
+{
+const {useState,useEffect,useMemo,useRef,useCallback}=React;
+const html=htm.bind(React.createElement);
+const APP='gallo-balance-2026';
+const LS='gallo-balance-2026-v1';
+
+/* ---------- Configuración ---------- */
+const PEOPLE=[{id:'sebastian',name:'Sebastián',col:'var(--p1)',dash:''},{id:'gian',name:'Gian',col:'var(--p2)',dash:''},{id:'diego',name:'Diego',col:'var(--p3)',dash:'6 4'}];
+const PN=id=>id==='todos'?'Los tres integrantes':((PEOPLE.find(p=>p.id===id)||{}).name||'Sin asignar');
+const others=id=>PEOPLE.map(p=>p.id).filter(x=>x!==id);
+const ASPECTS=[
+{id:'alcanzados',label:'Objetivos alcanzados',hint:'¿Se lograron los objetivos que el estudio se propuso para 2026?'},
+{id:'incumplidos',label:'Objetivos incumplidos',hint:'¿Los objetivos no alcanzados fueron identificados, analizados y reprogramados?'},
+{id:'crecimiento',label:'Crecimiento profesional y económico',hint:'Evolución de la práctica, la facturación y el desarrollo de cada integrante.'},
+{id:'clientes',label:'Captación y fidelización de clientes',hint:'Nuevos clientes, continuidad de los actuales y abonos mensuales.'},
+{id:'posicionamiento',label:'Posicionamiento del estudio',hint:'Reconocimiento en la comunidad, en el foro local y entre colegas.'},
+{id:'organizacion',label:'Organización interna',hint:'Procedimientos, control de vencimientos, agenda y archivo.'},
+{id:'tareas',label:'Distribución de tareas y responsabilidades',hint:'Claridad y equilibrio en la asignación de trabajo.'},
+{id:'comunicacion',label:'Comunicación y trabajo en equipo',hint:'Fluidez, frecuencia y calidad de las conversaciones internas.'},
+{id:'marketing',label:'Marketing y presencia digital',hint:'Sitio, redes, contenidos y canales de contacto.'},
+{id:'infraestructura',label:'Infraestructura',hint:'Oficina, equipamiento, sistemas y recursos materiales.'},
+{id:'transparencia',label:'Transparencia económica',hint:'Información clara sobre ingresos, gastos y distribución.'},
+{id:'acuerdos',label:'Cumplimiento de los acuerdos internos',hint:'Respeto de lo pactado entre los integrantes.'}];
+const STATUS=[{id:'cumplido',label:'Cumplido',v:1},{id:'parcial',label:'Parcialmente cumplido',v:.5},{id:'incumplido',label:'Incumplido',v:0},{id:'na',label:'No aplicable',v:null}];
+const SL=id=>(STATUS.find(s=>s.id===id)||{}).label||'Sin evaluar';
+const sv=id=>{const s=STATUS.find(x=>x.id===id);return s?s.v:null};
+const TEAM=[
+{id:'confianza',label:'Confianza',s:'Confianza'},{id:'compromiso',label:'Compromiso',s:'Compromiso'},
+{id:'comunicacion',label:'Comunicación',s:'Comunic.'},{id:'responsabilidad',label:'Responsabilidad',s:'Responsab.'},
+{id:'equidad',label:'Equidad',s:'Equidad'},{id:'transparencia',label:'Transparencia',s:'Transpar.'},
+{id:'organizacion',label:'Organización',s:'Organización'},{id:'companerismo',label:'Compañerismo',s:'Compañer.'},
+{id:'distribucion',label:'Distribución del trabajo',s:'Distrib.'},{id:'satisfaccion',label:'Satisfacción económica',s:'Satisf. ec.'},
+{id:'pertenencia',label:'Sentido de pertenencia',s:'Pertenencia'},{id:'vision',label:'Visión compartida',s:'Visión'}];
+const RESP=['Administración y finanzas','Captación y relación con clientes','Marketing y presencia digital','Control de vencimientos y agenda','Coordinación de causas','Tecnología y sistemas','Capacitación del equipo','Infraestructura y oficina','Relaciones institucionales','Cobranza de honorarios'];
+const APORTES=['Más horas de dedicación','Inversión económica','Red de contactos','Conocimiento especializado','Gestión administrativa','Formación y capacitación','Producción de contenidos','Liderazgo de proyectos'];
+const AREAS=['Civil','Comercial','Laboral','Familia','Sucesiones','Penal','Administrativo','Previsional','Tributario','Defensa del consumidor','Daños y seguros','Inmobiliario','Societario','Ambiental','Agrario','Mediación y negociación'];
+const DIAS=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const GEN=[{k:'satR',label:'Satisfacción general con el año 2026'},{k:'compR',label:'Mi nivel de compromiso con el estudio'}];
+const IND=[
+{id:'aporte',q:'¿Qué aporté al estudio durante 2026?',type:'text',rate:{k:'aporteR',label:'Valoración de mi aporte'}},
+{id:'logros',q:'¿Cuáles fueron mis principales logros?',type:'text'},
+{id:'cumplidos',q:'¿Qué compromisos cumplí?',type:'text',rate:{k:'cumplR',label:'Grado de cumplimiento de mis compromisos'}},
+{id:'incumplidos',q:'¿Qué compromisos no cumplí y por qué?',type:'text'},
+{id:'mejor',q:'¿Qué podría haber hecho mejor?',type:'text'},
+{id:'fort',q:'¿Qué fortalezas reconozco en mis compañeros?',type:'peers'},
+{id:'nec',q:'¿Qué necesito de mis compañeros?',type:'peers'},
+{id:'econ',q:'¿Estoy conforme con mi participación económica?',type:'econ'},
+{id:'resp',q:'¿Qué responsabilidades quiero asumir?',type:'multi',opts:RESP},
+{id:'aportar',q:'¿Qué estoy dispuesto a aportar para que el estudio crezca?',type:'multi',opts:APORTES},
+{id:'rol',q:'¿Cómo me gustaría que fuera mi rol durante 2027?',type:'text',rate:{k:'rolR',label:'Satisfacción con mi rol actual'}}];
+const CONF=[{id:'si',label:'Sí'},{id:'parcial',label:'Parcialmente'},{id:'no',label:'No'}];
+const ECON=[
+{id:'ingresos',label:'Ingresos generales del estudio',u:'$'},
+{id:'gastos',label:'Gastos comunes',u:'$',low:true},
+{id:'activos',label:'Clientes activos',u:'n'},
+{id:'abonos',label:'Clientes con abonos mensuales',u:'n'},
+{id:'nuevos',label:'Nuevos clientes',u:'n'},
+{id:'pendientes',label:'Honorarios pendientes de cobro',u:'$',low:true},
+{id:'inversiones',label:'Inversiones realizadas',u:'$'},
+{id:'fondo',label:'Fondo común',u:'$'}];
+const CATS=[
+{id:'captacion',label:'Captación de clientes',g:'Canales de derivación, red de contactos, seguimiento de consultas, abonos para empresas.'},
+{id:'especializacion',label:'Especialización profesional',g:'Áreas de práctica a profundizar y diferenciación frente a otros estudios.'},
+{id:'economico',label:'Crecimiento económico',g:'Facturación, cobranza de honorarios pendientes, abonos mensuales, fondo común.'},
+{id:'organizacion',label:'Organización',g:'Procedimientos internos, control de vencimientos, reuniones periódicas, roles.'},
+{id:'tecnologia',label:'Tecnología',g:'Gestión de expedientes, agenda compartida, firma digital, respaldo de información.'},
+{id:'posicionamiento',label:'Posicionamiento',g:'Presencia digital, publicaciones, vínculos institucionales, reputación.'},
+{id:'capacitacion',label:'Capacitación',g:'Cursos, posgrados, actualización normativa, jornadas.'},
+{id:'infraestructura',label:'Infraestructura',g:'Oficina, equipamiento, espacios de atención.'}];
+const CL=id=>(CATS.find(c=>c.id===id)||{}).label||'Sin categoría';
+const PRIOS=['Alta','Media','Baja'];
+const ESTADOS=['No iniciado','En curso','Demorado','Cumplido','Cancelado'];
+const QS=[{id:1,label:'Primer trimestre',m:'enero a marzo'},{id:2,label:'Segundo trimestre',m:'abril a junio'},{id:3,label:'Tercer trimestre',m:'julio a septiembre'},{id:4,label:'Cuarto trimestre',m:'octubre a diciembre'}];
+const SMART=[{k:'s',l:'Específico',h:'Dice con precisión qué se va a lograr.'},{k:'m',l:'Medible',h:'Tiene un indicador que permite verificarlo.'},{k:'a',l:'Alcanzable',h:'Es realista con los recursos disponibles.'},{k:'r',l:'Relevante',h:'Contribuye al estudio que queremos construir.'},{k:'t',l:'Temporal',h:'Tiene una fecha límite dentro de 2027.'}];
+const COMMIT=[{id:'prof',label:'Compromisos profesionales'},{id:'equipo',label:'Compromisos con el equipo'},{id:'econ',label:'Objetivos económicos'},{id:'capt',label:'Acciones concretas de captación de clientes'}];
+const CEST=[{id:'',l:'Pendiente'},{id:'curso',l:'En curso'},{id:'cumplido',l:'Cumplido'}];
+const REFLEX=[
+{id:'empezar',q:'¿Qué debemos empezar a hacer?'},{id:'dejar',q:'¿Qué debemos dejar de hacer?'},{id:'seguir',q:'¿Qué debemos seguir haciendo?'},
+{id:'evitando',q:'¿Qué conversaciones estamos evitando?'},{id:'obstaculos',q:'¿Qué obstáculos impiden nuestro crecimiento?'},
+{id:'oportunidades',q:'¿Qué oportunidades no estamos aprovechando?'},{id:'estudio',q:'¿Qué estudio queremos construir?'},
+{id:'dic2027',q:'¿Dónde queremos estar en diciembre de 2027?'},{id:'cinco',q:'¿Dónde queremos estar dentro de cinco años?'}];
+const SECTIONS=[
+{id:'inicio',label:'Inicio'},{id:'balance',label:'Balance institucional',ck:'balance'},{id:'individual',label:'Evaluación individual',ck:'individual'},
+{id:'economia',label:'Evaluación económica',ck:'economia'},{id:'equipo',label:'Evaluación del equipo',ck:'equipo'},{id:'plan',label:'Planificación 2027'},
+{id:'compromisos',label:'Compromisos individuales',ck:'compromisos'},{id:'reflexion',label:'Reflexión estratégica',ck:'reflexion'},
+{id:'tablero',label:'Tablero general'},{id:'informe',label:'Informe final'},{id:'datos',label:'Datos y archivos'}];
+
+/* ---------- Utilidades ---------- */
+const txt=v=>typeof v==='string'&&v.trim().length>0;
+const avg=a=>a.reduce((s,x)=>s+x,0)/a.length;
+const clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+function setIn(o,p,v){if(!p.length)return v;const [k,...r]=p;const c=Array.isArray(o)?o.slice():{...(o||{})};c[k]=setIn(o==null?undefined:o[k],r,v);return c}
+function fill(d,v){
+  if(d===null)return (typeof v==='number'&&isFinite(v)&&v>=1&&v<=10)?Math.round(v):null;
+  if(Array.isArray(d)){if(d.length&&typeof d[0]==='object')return d.map((x,i)=>fill(x,Array.isArray(v)?v[i]:undefined));return Array.isArray(v)?v.filter(x=>typeof x==='string'):d.slice()}
+  if(typeof d==='object'){const o={};for(const k of Object.keys(d))o[k]=fill(d[k],v&&typeof v==='object'?v[k]:undefined);return o}
+  return typeof v===typeof d?v:d}
+function parseNum(s){if(typeof s!=='string'||!s.trim())return null;let t=s.replace(/[\s$]/g,'');if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');else if((t.match(/\./g)||[]).length>1)t=t.replace(/\./g,'');else if(/^\d{1,3}\.\d{3}$/.test(t))t=t.replace('.','');const n=Number(t);return isFinite(n)?n:NaN}
+const fmtM=n=>n==null||isNaN(n)?'–':new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0}).format(n);
+const fmtN=n=>n==null||isNaN(n)?'–':new Intl.NumberFormat('es-AR',{maximumFractionDigits:1}).format(n);
+const fmtU=(n,u)=>u==='$'?fmtM(n):fmtN(n);
+const fmtP=n=>n==null||!isFinite(n)?'–':(n>0?'+':'')+new Intl.NumberFormat('es-AR',{maximumFractionDigits:1}).format(n)+' %';
+const fmtD=s=>{if(!s||!/^\d{4}-\d\d-\d\d$/.test(s))return '';const [y,m,d]=s.split('-');return d+'/'+m+'/'+y};
+const qOf=f=>/^2027-\d\d-\d\d$/.test(f||'')?Math.ceil(Number(f.slice(5,7))/3):0;
+const growth=(a,b)=>a!=null&&b!=null&&!isNaN(a)&&!isNaN(b)&&a>0?(b-a)/a*100:null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- Modelo de datos (todo comienza vacío) ---------- */
+function emptyPerson(pid){const peers={};others(pid).forEach(o=>peers[o]='');
+  return {updatedAt:0,
+  balance:Object.fromEntries(ASPECTS.map(a=>[a.id,{s:'',obs:''}])),
+  ind:{aporte:'',aporteR:null,logros:'',cumplidos:'',cumplR:null,incumplidos:'',mejor:'',fort:{...peers},nec:{...peers},econConf:'',econR:null,econ:'',resp:[],respTxt:'',aportar:[],aportarTxt:'',rol:'',rolR:null,satR:null,compR:null},
+  team:Object.fromEntries(TEAM.map(t=>[t.id,null])),teamObs:'',
+  econ:{ing26:'',ing27:'',obs:''},
+  comp:Object.fromEntries(COMMIT.map(g=>[g.id,[0,1,2].map(()=>({t:'',e:''}))])),
+  areas:[],areasOtra:'',horas:'',dias:[],franjas:'',respInt:'',mejoraPers:'',mejoraProf:'',
+  reflex:Object.fromEntries(REFLEX.map(r=>[r.id,'']))}}
+function emptyCol(){return {updatedAt:0,balance:Object.fromEntries(ASPECTS.map(a=>[a.id,{s:'',obs:''}])),logros:'',incumplidos:'',diag:'',conclusiones:'',
+  reflex:Object.fromEntries(REFLEX.map(r=>[r.id,''])),rev:{t1:'',t2:'',t3:'',t4:''},lugar:'',fecha:'',
+  econ:Object.fromEntries(ECON.map(m=>[m.id,{a26:'',e27:''}])),econObs:'',econUpdatedAt:0}}
+function emptyObj(id){return {id,desc:'',tipo:'colectivo',cat:'',resp:'',ind:'',ini:'',esp:'',fecha:'',prio:'',rec:'',av:0,estado:'No iniciado',smart:{s:false,m:false,a:false,r:false,t:false},updatedAt:0,deleted:false}}
+const normPerson=(v,pid)=>fill(emptyPerson(pid),v);
+const normObj=o=>{const n=fill(emptyObj(''),o);n.av=clamp(Math.round(n.av||0));if(!ESTADOS.includes(n.estado))n.estado='No iniciado';return n};
+const normAc=a=>fill({id:'',t:'',resp:'',plazo:'',e:''},a);
+function normCol(c){const n=fill(emptyCol(),c);n.acuerdos=(Array.isArray(c&&c.acuerdos)?c.acuerdos:[]).map(normAc).filter(a=>a.id);return n}
+function emptyState(){return {people:Object.fromEntries(PEOPLE.map(p=>[p.id,emptyPerson(p.id)])),plan:[],col:normCol({}),ui:{mode:'individual',me:'',who:'comparar'}}}
+function normState(s){const e=emptyState();if(!s||typeof s!=='object')return e;
+  return {people:Object.fromEntries(PEOPLE.map(p=>[p.id,normPerson(s.people&&s.people[p.id],p.id)])),
+  plan:(Array.isArray(s.plan)?s.plan:[]).map(normObj).filter(o=>o.id),col:normCol(s.col),ui:fill(e.ui,s.ui)}}
+
+function checks(p,pid){const L=[];const add=(sec,label,ok)=>L.push({sec,label,ok:!!ok});
+  ASPECTS.forEach(a=>add('balance',a.label,p.balance[a.id].s));
+  GEN.forEach(g=>add('individual',g.label,p.ind[g.k]));
+  IND.forEach(q=>{
+    if(q.type==='text')add('individual',q.q,txt(p.ind[q.id]));
+    if(q.rate)add('individual',q.rate.label,p.ind[q.rate.k]);
+    if(q.type==='peers')others(pid).forEach(o=>add('individual',q.q+' ('+PN(o)+')',txt(p.ind[q.id][o])));
+    if(q.type==='econ'){add('individual','Conformidad con mi participación económica',p.ind.econConf);add('individual','Valoración de mi participación económica',p.ind.econR)}
+    if(q.type==='multi')add('individual',q.q,p.ind[q.id].length||txt(p.ind[q.id+'Txt']))});
+  TEAM.forEach(t=>add('equipo',t.label,p.team[t.id]));
+  add('economia','Ingresos individuales 2026',txt(p.econ.ing26));add('economia','Expectativa de ingresos 2027',txt(p.econ.ing27));
+  COMMIT.forEach(g=>[0,1,2].forEach(i=>add('compromisos',g.label+' ('+(i+1)+')',txt(p.comp[g.id][i].t))));
+  add('compromisos','Áreas del derecho a desarrollar',p.areas.length||txt(p.areasOtra));
+  add('compromisos','Disponibilidad horaria',txt(p.horas)||p.dias.length);
+  add('compromisos','Responsabilidades internas',txt(p.respInt));
+  add('compromisos','Aspectos personales a mejorar',txt(p.mejoraPers));
+  add('compromisos','Aspectos profesionales a mejorar',txt(p.mejoraProf));
+  REFLEX.forEach(r=>add('reflexion',r.q,txt(p.reflex[r.id])));
+  return L}
+function objErrors(o){const e={};
+  if(!txt(o.desc))e.desc='Describí el objetivo.';
+  if(!o.cat)e.cat='Elegí una categoría.';
+  if(!o.resp)e.resp='Asigná un responsable.';
+  if(!txt(o.ind))e.ind='Definí cómo se va a medir.';
+  if(!txt(o.esp))e.esp='Indicá el resultado esperado.';
+  if(!o.fecha)e.fecha='Fijá una fecha límite.';else if(!qOf(o.fecha))e.fecha='La fecha límite debe estar dentro de 2027.';
+  if(!o.prio)e.prio='Elegí una prioridad.';
+  return e}
+
+function analytics(st,pids){
+  const asp=ASPECTS.map(a=>{const vals=pids.map(id=>st.people[id].balance[a.id].s);const cons=st.col.balance[a.id].s;
+    const nums=vals.map(sv).filter(x=>x!=null);const ind=nums.length?avg(nums):null;const val=cons?sv(cons):ind;
+    const rated=vals.filter(Boolean);return {a,vals,cons,val,rated:rated.length,agree:rated.length>=2&&rated.every(x=>x===rated[0])}});
+  const vs=asp.map(x=>x.val).filter(x=>x!=null);const cumpl=vs.length?avg(vs)*100:null;
+  const dims=TEAM.map(t=>{const vals=pids.map(id=>st.people[id].team[t.id]);const v=vals.filter(x=>x!=null);
+    return {t,vals,avg:v.length?avg(v):null,range:v.length>=2?Math.max(...v)-Math.min(...v):null,n:v.length}});
+  const all=dims.flatMap(d=>d.vals.filter(x=>x!=null));const sat=all.length?avg(all):null;
+  const plan=st.plan.filter(o=>!o.deleted);const act=plan.filter(o=>o.estado!=='Cancelado');const avance=act.length?avg(act.map(o=>o.av)):null;
+  const comps=pids.flatMap(id=>COMMIT.flatMap(g=>st.people[id].comp[g.id].map((c,i)=>({pid:id,g,i,t:c.t,e:c.e})))).filter(c=>txt(c.t));
+  const pend=comps.filter(c=>c.e!=='cumplido');
+  const comp=pids.map(id=>{const L=checks(st.people[id],id);return {id,done:L.filter(c=>c.ok).length,total:L.length}});
+  const strong=dims.filter(d=>d.avg!=null&&d.avg>=7.5).sort((a,b)=>b.avg-a.avg);
+  const weak=dims.filter(d=>d.avg!=null&&d.avg<6).sort((a,b)=>a.avg-b.avg);
+  const agreeD=dims.filter(d=>d.n>=2&&d.range<=1);const diffD=dims.filter(d=>d.n>=2&&d.range>=3);
+  return {asp,cumpl,dims,sat,plan,act,avance,comps,pend,comp,strong,weak,agreeD,diffD}}
+function econCalc(col){const r={};ECON.forEach(m=>{r[m.id]={a:parseNum(col.econ[m.id].a26),b:parseNum(col.econ[m.id].e27)}});
+  const rent=k=>(r.ingresos[k]!=null&&!isNaN(r.ingresos[k])&&r.gastos[k]!=null&&!isNaN(r.gastos[k]))?r.ingresos[k]-r.gastos[k]:null;
+  r.rent={a:rent('a'),b:rent('b')};
+  const mg=k=>r.rent[k]!=null&&r.ingresos[k]>0?r.rent[k]/r.ingresos[k]*100:null;r.margen={a:mg('a'),b:mg('b')};return r}
+
+/* ---------- Componentes de formulario ---------- */
+function Field({label,hint,req,err,children,id}){return html`<div className=${'field'+(err?' has-err':'')}>
+  ${label&&html`<label className="lab" htmlFor=${id}>${label}${req&&html`<span className="req" aria-hidden="true"> *</span>`}</label>`}
+  ${hint&&html`<p className="hint">${hint}</p>`}${children}${err&&html`<p className="err" role="alert">${err}</p>`}</div>`}
+function Area({id,value,onChange,ph,rows}){return html`<textarea id=${id} className="ta" rows=${rows||3} value=${value||''} placeholder=${ph||'Escribí tu respuesta'} onChange=${e=>onChange(e.target.value)}></textarea>`}
+function Inp({id,value,onChange,ph,num,type}){return html`<input id=${id} type=${type||'text'} inputMode=${num?'decimal':undefined} className=${'in'+(num?' num':'')} value=${value||''} placeholder=${ph||''} onChange=${e=>onChange(e.target.value)}/>`}
+function Rating({value,onChange,label}){return html`<div className="rate" role="radiogroup" aria-label=${label}>${[1,2,3,4,5,6,7,8,9,10].map(n=>html`<button type="button" key=${n} role="radio" aria-checked=${value===n} aria-label=${n+' de 10'} className=${'rb'+(value===n?' on':'')+(value&&n<value?' fill':'')} onClick=${()=>onChange(value===n?null:n)}>${n}</button>`)}</div>`}
+function StatusPick({value,onChange,label}){return html`<div className="seg" role="radiogroup" aria-label=${label}>${STATUS.map(s=>html`<button type="button" key=${s.id} role="radio" aria-checked=${value===s.id} className=${'sg st-'+s.id+(value===s.id?' on':'')} onClick=${()=>onChange(value===s.id?'':s.id)}>${s.label}</button>`)}</div>`}
+function Chips({opts,value,onChange,label}){const v=value||[];return html`<div className="chips" role="group" aria-label=${label}>${opts.map(o=>{const on=v.includes(o);return html`<button type="button" key=${o} aria-pressed=${on} className=${'chip'+(on?' on':'')} onClick=${()=>onChange(on?v.filter(x=>x!==o):[...v,o])}>${o}</button>`})}</div>`}
+function Sel({id,value,onChange,opts,empty}){return html`<select id=${id} value=${value} onChange=${e=>onChange(e.target.value)}>${empty!=null&&html`<option value="">${empty}</option>`}${opts.map(o=>html`<option key=${o.id} value=${o.id}>${o.l}</option>`)}</select>`}
+function Bar({v}){return html`<div className="bar" role="progressbar" aria-valuenow=${Math.round(v||0)} aria-valuemin="0" aria-valuemax="100"><i style=${{width:clamp(v||0)+'%'}}></i></div>`}
+function Tag({s}){return html`<span className=${'tag '+(s?'st-'+s:'none')}>${SL(s)}</span>`}
+function Who({id}){const p=PEOPLE.find(x=>x.id===id);return html`<span className="who"><span className="dot" style=${{background:p?p.col:'var(--mute)'}}></span>${PN(id)}</span>`}
+function Ans({v}){return txt(v)?html`<p className="ans">${v}</p>`:html`<p className="none">Sin respuesta</p>`}
+function Sec({title,lead,aside,children}){return html`<section className="sec"><header className="sh"><div><h1>${title}</h1>${lead&&html`<p className="lead">${lead}</p>`}</div>${aside}</header>${children}</section>`}
+function Pend({p,pid,sec}){const L=checks(p,pid).filter(c=>c.sec===sec);const miss=L.filter(c=>!c.ok);const done=L.length-miss.length;
+  return html`<div className="pend card plain"><div className="row" style=${{justifyContent:'space-between'}}><span>${PN(pid)}: ${done} de ${L.length} respuestas completas</span>${miss.length===0&&html`<span className="tag st-cumplido">Sección completa</span>`}</div><${Bar} v=${L.length?done/L.length*100:0}/>
+  ${miss.length>0&&html`<details><summary>Ver ${miss.length} ${miss.length===1?'pendiente':'pendientes'}</summary><ul>${miss.map((m,i)=>html`<li key=${i}>${m.label}</li>`)}</ul></details>`}</div>`}
+function WhoTabs({who,setWho}){const opts=[{id:'comparar',l:'Comparar a los tres'},...PEOPLE.map(p=>({id:p.id,l:'Perfil de '+p.name}))];
+  return html`<div className="tabs noprint" role="tablist" aria-label="Vista">${opts.map(o=>html`<button key=${o.id} type="button" role="tab" className="tab" aria-selected=${who===o.id} onClick=${()=>setWho(o.id)}>${o.l}</button>`)}</div>`}
+function NeedMe({go}){return html`<div className="notice"><p>Elegí primero tu perfil en <a href="#inicio" onClick=${()=>go('inicio')}>Inicio</a> para completar esta sección.</p></div>`}
+
+/* ---------- Gráfico radar ---------- */
+function Radar({series}){const ref=useRef(null);const [sz,setSz]=useState({w:0,h:0});
+  useEffect(()=>{const el=ref.current;if(!el)return;const ro=new ResizeObserver(()=>setSz({w:el.clientWidth,h:el.clientHeight}));ro.observe(el);return()=>ro.disconnect()},[]);
+  const {w,h}=sz;let svg=null;
+  if(w>0&&h>0){const nar=w<520;const mx=nar?86:165,my=30;const R=Math.max(50,Math.min((w-2*mx)/2,(h-2*my)/2));const cx=w/2,cy=h/2;const n=TEAM.length;
+    const an=i=>-Math.PI/2+i*2*Math.PI/n;const pt=(i,v)=>[cx+Math.cos(an(i))*R*v/10,cy+Math.sin(an(i))*R*v/10];
+    const ring=v=>TEAM.map((_,i)=>pt(i,v).map(x=>x.toFixed(1)).join(',')).join(' ');
+    svg=html`<svg role="img" aria-label="Gráfico radar de la evaluación del equipo">
+      ${[2,4,6,8,10].map(v=>html`<polygon key=${'r'+v} points=${ring(v)} fill=${v===10?'var(--bg)':'none'} stroke="var(--line)" strokeWidth="1"/>`)}
+      ${TEAM.map((t,i)=>{const [x,y]=pt(i,10);return html`<line key=${'s'+i} x1=${cx} y1=${cy} x2=${x} y2=${y} stroke="var(--line)"/>`})}
+      ${[5,10].map(v=>{const [x,y]=pt(0,v);return html`<text key=${'v'+v} x=${x+6} y=${y+4} style=${{fontSize:'12px',fill:'var(--mute)'}}>${v}</text>`})}
+      ${series.map(s=>{const pts=TEAM.map((t,i)=>s.values[t.id]!=null?pt(i,s.values[t.id]):null).filter(Boolean);
+        return html`<g key=${s.id}>${pts.length>=3&&html`<polygon points=${pts.map(p=>p.map(x=>x.toFixed(1)).join(',')).join(' ')} fill=${s.col} fillOpacity="0.08" stroke=${s.col} strokeWidth="2.5" strokeDasharray=${s.dash||undefined}/>`}
+        ${pts.map((p,i)=>html`<circle key=${i} cx=${p[0]} cy=${p[1]} r="4" fill=${s.col}/>`)}</g>`})}
+      ${TEAM.map((t,i)=>{const [x,y]=pt(i,10);const c=Math.cos(an(i)),sn=Math.sin(an(i));const lx=x+c*12,ly=y+sn*12+(sn>0.3?12:sn<-0.3?-4:4);
+        return html`<text key=${'l'+i} x=${lx} y=${ly} textAnchor=${c>0.3?'start':c<-0.3?'end':'middle'}>${nar?t.s:t.label}</text>`})}
+    </svg>`}
+  return html`<div className="fig" ref=${ref}>${svg}</div>`}
+
+/* ---------- Secciones ---------- */
+function Inicio({st,setUI,ask,go,an}){const {mode,me}=st.ui;
+  const toMode=m=>{if(m===mode)return;if(m==='reunion')ask('Activar el modo reunión','El modo reunión muestra las respuestas de los tres integrantes. Activalo solo en la instancia colectiva, cuando las tres evaluaciones estén cargadas en este equipo.','Activar modo reunión',()=>setUI({mode:'reunion',who:'comparar'}));else setUI({mode:'individual'})};
+  const pickMe=id=>{if(id===me)return;if(me)ask('Cambiar de integrante','Vas a dejar de ver el perfil de '+PN(me)+'. Si comparten este equipo, cada integrante debería completar su evaluación en su propio dispositivo o exportar su archivo antes de cambiar.','Cambiar a '+PN(id),()=>setUI({me:id}));else setUI({me:id})};
+  const done=an.comp.reduce((s,c)=>s+c.done,0),tot=an.comp.reduce((s,c)=>s+c.total,0);
+  const cons=ASPECTS.filter(a=>st.col.balance[a.id].s).length;
+  return html`<${Sec} title="Balance 2026 y planificación estratégica 2027" lead="Herramienta de trabajo de Gallo & Asociados para la reunión de cierre de año: reflexionar, evaluar, comparar perspectivas y asumir compromisos concretos. La finalidad es mejorar el funcionamiento colectivo, no establecer quién es mejor.">
+  <div className="grid2">
+    <div className="card"><h3>Modo de trabajo</h3>
+      <div className="pick" style=${{gridTemplateColumns:'repeat(2,minmax(0,1fr))'}}>
+        <button type="button" className="btn" aria-pressed=${mode==='individual'} onClick=${()=>toMode('individual')}>Individual</button>
+        <button type="button" className="btn" aria-pressed=${mode==='reunion'} onClick=${()=>toMode('reunion')}>Reunión colectiva</button></div>
+      <p className="note" style=${{marginTop:'10px'}}>${mode==='individual'?'Cada integrante ve y completa solo su propio perfil.':'Se muestran y comparan las evaluaciones de los tres integrantes.'}</p></div>
+    <div className="card"><h3>${mode==='individual'?'¿Quién completa esta evaluación?':'Evaluaciones cargadas'}</h3>
+      ${mode==='individual'?html`<div className="pick">${PEOPLE.map(p=>html`<button key=${p.id} type="button" className="btn" aria-pressed=${me===p.id} onClick=${()=>pickMe(p.id)}>${p.name}</button>`)}</div>
+        <p className="note" style=${{marginTop:'10px'}}>Las respuestas de los demás no se muestran en este modo.</p>`
+      :html`<div style=${{display:'grid',gap:'10px'}}>${an.comp.map(c=>html`<div key=${c.id}><div className="row" style=${{justifyContent:'space-between'}}><${Who} id=${c.id}/><span className="note">${c.done} de ${c.total}</span></div><${Bar} v=${c.total?c.done/c.total*100:0}/></div>`)}</div>`}</div>
+  </div>
+  <h2>Tres etapas</h2>
+  <div className="grid3">
+    <div className="stage"><span className="n">I</span><h3>Autoevaluación individual</h3><p>Cada integrante completa su perfil en modo individual, en su propio dispositivo. Al terminar exporta su archivo o entrega su evaluación desde Datos y archivos.</p>
+      <p className="note">${mode==='individual'&&me?'Tu avance: '+(an.comp[0]?an.comp[0].done+' de '+an.comp[0].total:''):'Avance total: '+done+' de '+tot+' respuestas'}</p>
+      <button type="button" className="btn" onClick=${()=>go('balance')}>Comenzar</button></div>
+    <div className="stage"><span className="n">II</span><h3>Reunión de balance colectivo</h3><p>Se importan las tres evaluaciones en un solo equipo, se activa el modo reunión y se recorren las secciones comparando perspectivas y acordando el consenso.</p>
+      <p className="note">${cons} de ${ASPECTS.length} aspectos con consenso registrado</p>
+      <button type="button" className="btn" onClick=${()=>go('datos')}>Importar evaluaciones</button></div>
+    <div className="stage"><span className="n">III</span><h3>Compromisos 2027</h3><p>Se definen objetivos SMART con responsables y plazos, compromisos individuales y acuerdos. Se genera el informe para firmar y se actualiza el avance en cada revisión trimestral.</p>
+      <p className="note">${an.plan.length} ${an.plan.length===1?'objetivo cargado':'objetivos cargados'}</p>
+      <button type="button" className="btn" onClick=${()=>go('plan')}>Ir a la planificación</button></div>
+  </div>
+  <div className="notice"><p><b>Privacidad.</b> Lo que se escribe se guarda en este navegador y, si la página lo permite, en una copia privada de la cuenta de quien la usa. Para mantener las evaluaciones separadas hasta la reunión, cada integrante debe usar su propio dispositivo o cuenta y exportar su archivo individual, que contiene solo su perfil.</p></div>
+  <//>`}
+
+function BalanceSec({st,set,me,who,setWho,mode,go}){const pid=mode==='individual'?me:who;
+  const head=mode==='reunion'&&html`<${WhoTabs} who=${who} setWho=${setWho}/>`;
+  const lead='Clasificá cada aspecto como cumplido, parcialmente cumplido, incumplido o no aplicable, y explicá el porqué.';
+  if(mode==='individual'&&!me)return html`<${Sec} title="Balance institucional 2026" lead=${lead}><${NeedMe} go=${go}/><//>`;
+  if(pid==='comparar'){const an=analytics(st,PEOPLE.map(p=>p.id));
+    return html`<${Sec} title="Balance institucional 2026" lead="Comparación de las tres miradas y registro del consenso alcanzado en la reunión." aside=${head}>
+      <div className="kpis"><div className="kpi"><div className="v">${an.cumpl==null?'–':Math.round(an.cumpl)+' %'}</div><div className="l">Nivel de cumplimiento 2026</div></div>
+      <div className="kpi"><div className="v">${an.asp.filter(x=>x.cons).length} / ${ASPECTS.length}</div><div className="l">Aspectos con consenso</div></div>
+      <div className="kpi"><div className="v">${an.asp.filter(x=>x.rated>=2&&!x.agree).length}</div><div className="l">Aspectos con miradas distintas</div></div></div>
+      <p className="note">El nivel de cumplimiento usa el consenso donde existe y, en los demás aspectos, el promedio de las evaluaciones individuales (cumplido 100 %, parcial 50 %, incumplido 0 %; no aplicable se excluye).</p>
+      ${an.asp.map(x=>html`<div className="card" key=${x.a.id}>
+        <div className="row" style=${{justifyContent:'space-between',marginBottom:'10px'}}><h3 style=${{margin:0}}>${x.a.label}</h3>${x.rated>=2&&html`<span className="tag">${x.agree?'Coinciden':'Miradas distintas'}</span>`}</div>
+        <div className="cmp" style=${{marginBottom:'14px'}}>${PEOPLE.map((p,i)=>{const b=st.people[p.id].balance[x.a.id];return html`<div key=${p.id}><${Who} id=${p.id}/><span><${Tag} s=${b.s}/></span>${txt(b.obs)&&html`<p className="ans note">${b.obs}</p>`}</div>`})}</div>
+        <${Field} label="Consenso de la reunión"><${StatusPick} label=${'Consenso: '+x.a.label} value=${st.col.balance[x.a.id].s} onChange=${v=>set(['col','balance',x.a.id,'s'],v)}/><//>
+        <${Field} label="Observaciones acordadas" id=${'cb-'+x.a.id}><${Area} id=${'cb-'+x.a.id} rows=${2} value=${st.col.balance[x.a.id].obs} onChange=${v=>set(['col','balance',x.a.id,'obs'],v)} ph="Explicación consensuada"/><//>
+      </div>`)}
+      <div className="grid2"><div className="card"><${Field} label="Principales logros del año (síntesis colectiva)" id="c-logros"><${Area} id="c-logros" rows=${5} value=${st.col.logros} onChange=${v=>set(['col','logros'],v)}/><//></div>
+      <div className="card"><${Field} label="Objetivos incumplidos y sus causas (síntesis colectiva)" id="c-inc"><${Area} id="c-inc" rows=${5} value=${st.col.incumplidos} onChange=${v=>set(['col','incumplidos'],v)}/><//></div></div>
+    <//>`}
+  const p=st.people[pid];
+  return html`<${Sec} title="Balance institucional 2026" lead=${lead} aside=${head}>
+    <${Pend} p=${p} pid=${pid} sec="balance"/>
+    ${ASPECTS.map(a=>html`<div className="card" key=${a.id}><h3>${a.label}</h3><p className="hint" style=${{marginBottom:'12px'}}>${a.hint}</p>
+      <${Field} label="Evaluación" req=${true}><${StatusPick} label=${a.label} value=${p.balance[a.id].s} onChange=${v=>set(['people',pid,'balance',a.id,'s'],v)}/><//>
+      <${Field} label="Observaciones y explicaciones" id=${'b-'+a.id}><${Area} id=${'b-'+a.id} rows=${2} value=${p.balance[a.id].obs} onChange=${v=>set(['people',pid,'balance',a.id,'obs'],v)}/><//></div>`)}
+  <//>`}
+
+function IndQ({q,p,pid,set}){const P=k=>['people',pid,'ind',k];const id='i-'+q.id;
+  if(q.type==='text')return html`<div className="card"><p className="q">${q.q}</p><${Field} id=${id}><${Area} id=${id} rows=${4} value=${p.ind[q.id]} onChange=${v=>set(P(q.id),v)}/><//>
+    ${q.rate&&html`<${Field} label=${q.rate.label+' (1 a 10)'}><${Rating} label=${q.rate.label} value=${p.ind[q.rate.k]} onChange=${v=>set(P(q.rate.k),v)}/><//>`}</div>`;
+  if(q.type==='peers')return html`<div className="card"><p className="q">${q.q}</p>${others(pid).map(o=>html`<${Field} key=${o} label=${PN(o)} id=${id+o}><${Area} id=${id+o} rows=${3} value=${p.ind[q.id][o]} onChange=${v=>set(['people',pid,'ind',q.id,o],v)}/><//>`)}</div>`;
+  if(q.type==='econ')return html`<div className="card"><p className="q">${q.q}</p>
+    <${Field} label="Respuesta"><div className="seg" role="radiogroup" aria-label="Conformidad">${CONF.map(c=>html`<button key=${c.id} type="button" role="radio" aria-checked=${p.ind.econConf===c.id} className=${'sg st-'+(c.id==='si'?'cumplido':c.id==='parcial'?'parcial':'incumplido')+(p.ind.econConf===c.id?' on':'')} onClick=${()=>set(P('econConf'),p.ind.econConf===c.id?'':c.id)}>${c.label}</button>`)}</div><//>
+    <${Field} label="Valoración de mi participación económica (1 a 10)"><${Rating} label="Valoración de mi participación económica" value=${p.ind.econR} onChange=${v=>set(P('econR'),v)}/><//>
+    <${Field} label="Fundamentos" id=${id}><${Area} id=${id} rows=${3} value=${p.ind.econ} onChange=${v=>set(P('econ'),v)}/><//></div>`;
+  return html`<div className="card"><p className="q">${q.q}</p><${Field} label="Seleccioná las que correspondan"><${Chips} label=${q.q} opts=${q.opts} value=${p.ind[q.id]} onChange=${v=>set(P(q.id),v)}/><//>
+    <${Field} label="Detalle u otras" id=${id}><${Area} id=${id} rows=${2} value=${p.ind[q.id+'Txt']} onChange=${v=>set(P(q.id+'Txt'),v)}/><//></div>`}
+function IndividualSec({st,set,me,who,setWho,mode,go}){const pid=mode==='individual'?me:who;
+  const head=mode==='reunion'&&html`<${WhoTabs} who=${who} setWho=${setWho}/>`;
+  const lead='Las mismas preguntas y condiciones para Sebastián, Gian y Diego.';
+  if(mode==='individual'&&!me)return html`<${Sec} title="Evaluación individual" lead=${lead}><${NeedMe} go=${go}/><//>`;
+  if(pid==='comparar'){const R=v=>v==null?'–':v+'/10';
+    return html`<${Sec} title="Evaluación individual" lead="Las tres respuestas, pregunta por pregunta, en el mismo orden para todos." aside=${head}>
+      <div className="card"><p className="q">Valoraciones generales</p><div className="scroll"><table className="tbl"><thead><tr><th>Aspecto</th>${PEOPLE.map(p=>html`<th key=${p.id} className="n">${p.name}</th>`)}</tr></thead><tbody>
+        ${[...GEN,...IND.filter(q=>q.rate).map(q=>q.rate),{k:'econR',label:'Valoración de la participación económica'}].map(g=>html`<tr key=${g.k}><td>${g.label}</td>${PEOPLE.map(p=>html`<td key=${p.id} className="n">${R(st.people[p.id].ind[g.k])}</td>`)}</tr>`)}
+      </tbody></table></div></div>
+      ${IND.map(q=>html`<div className="card" key=${q.id}><p className="q">${q.q}</p>
+        ${q.id==='fort'?html`<p className="note" style=${{marginBottom:'10px'}}>Agrupado por la persona sobre la que se escribe: lo que los compañeros reconocen en cada uno.</p><div className="cmp">${PEOPLE.map(t=>html`<div key=${t.id}><${Who} id=${t.id}/>${others(t.id).map(a=>html`<div key=${a}><span className="note">Según ${PN(a)}</span><${Ans} v=${st.people[a].ind.fort[t.id]}/></div>`)}</div>`)}</div>`
+        :html`<div className="cmp">${PEOPLE.map(p=>{const d=st.people[p.id].ind;return html`<div key=${p.id}><${Who} id=${p.id}/>
+          ${q.type==='text'&&html`<${Ans} v=${d[q.id]}/>`}
+          ${q.type==='peers'&&others(p.id).map(o=>html`<div key=${o}><span className="note">De ${PN(o)}</span><${Ans} v=${d[q.id][o]}/></div>`)}
+          ${q.type==='econ'&&html`<p>${d.econConf?(CONF.find(c=>c.id===d.econConf)||{}).label:html`<span className="none">Sin respuesta</span>`} · ${R(d.econR)}</p><${Ans} v=${d.econ}/>`}
+          ${q.type==='multi'&&html`<div className="chips">${d[q.id].map(o=>html`<span key=${o} className="tag">${o}</span>`)}</div>${(d[q.id].length>0||txt(d[q.id+'Txt']))?(txt(d[q.id+'Txt'])&&html`<p className="ans">${d[q.id+'Txt']}</p>`):html`<p className="none">Sin respuesta</p>`}`}
+        </div>`})}</div>`}</div>`)}
+    <//>`}
+  const p=st.people[pid];
+  return html`<${Sec} title="Evaluación individual" lead=${lead} aside=${head}>
+    <${Pend} p=${p} pid=${pid} sec="individual"/>
+    <div className="card"><p className="q">Valoración general</p>${GEN.map(g=>html`<${Field} key=${g.k} label=${g.label+' (1 a 10)'} req=${true}><${Rating} label=${g.label} value=${p.ind[g.k]} onChange=${v=>set(['people',pid,'ind',g.k],v)}/><//>`)}</div>
+    ${IND.map(q=>html`<${IndQ} key=${q.id} q=${q} p=${p} pid=${pid} set=${set}/>`)}
+  <//>`}
+
+function EconRows({r}){const rows=[...ECON.map(m=>({...m,a:r[m.id].a,b:r[m.id].b})),{id:'rent',label:'Rentabilidad (ingresos menos gastos)',u:'$',a:r.rent.a,b:r.rent.b}].filter(x=>(x.a!=null&&!isNaN(x.a))||(x.b!=null&&!isNaN(x.b)));
+  if(!rows.length)return html`<p className="none">Todavía no hay valores cargados.</p>`;
+  return html`<div><div className="legend" style=${{marginBottom:'6px'}}><span className="row note"><span className="dot" style=${{background:'var(--p3)',borderRadius:0}}></span>2026 real</span><span className="row note"><span className="dot" style=${{background:'var(--gold)',borderRadius:0}}></span>2027 meta</span></div>
+  ${rows.map(x=>{const a=isNaN(x.a)?null:x.a,b=isNaN(x.b)?null:x.b;const mx=Math.max(Math.abs(a||0),Math.abs(b||0))||1;const g=growth(a,b);
+    return html`<div className="ecorow" key=${x.id}><span>${x.label}</span><div className="ecobars"><div className="b" style=${{width:(Math.abs(a||0)/mx*100)+'%'}}></div><div className="b f" style=${{width:(Math.abs(b||0)/mx*100)+'%'}}></div></div>
+    <div className="ecov">${fmtU(a,x.u)} → ${fmtU(b,x.u)}<br/><b>${fmtP(g)}</b>${g!=null&&x.low?html`<span className="note"> ${g<0?'(reducción)':'(aumento)'}</span>`:''}</div></div>`})}</div>`}
+function EconSec({st,set,me,who,setWho,mode,go}){const pid=mode==='individual'?me:who;const r=econCalc(st.col);
+  const head=mode==='reunion'&&html`<${WhoTabs} who=${who} setWho=${setWho}/>`;
+  const bad=v=>{const n=parseNum(v);return n!=null&&(isNaN(n)||n<0)?'Ingresá un número válido, sin signo negativo.':null};
+  const indiv=pid==='comparar'?(()=>{const rows=PEOPLE.map(p=>({p,a:parseNum(st.people[p.id].econ.ing26),b:parseNum(st.people[p.id].econ.ing27),conf:st.people[p.id].ind.econConf}));
+      const sa=rows.every(x=>x.a!=null&&!isNaN(x.a))?rows.reduce((s,x)=>s+x.a,0):null,sb=rows.every(x=>x.b!=null&&!isNaN(x.b))?rows.reduce((s,x)=>s+x.b,0):null;
+      return html`<div className="card"><h3>Ingresos individuales y expectativas</h3><div className="scroll"><table className="tbl stack"><thead><tr><th>Integrante</th><th className="n">2026</th><th className="n">Expectativa 2027</th><th className="n">Variación</th><th>Conformidad</th></tr></thead><tbody>
+      ${rows.map(x=>html`<tr key=${x.p.id}><td data-l="Integrante">${x.p.name}</td><td data-l="2026" className="n">${fmtM(x.a)}</td><td data-l="Expectativa 2027" className="n">${fmtM(x.b)}</td><td data-l="Variación" className="n">${fmtP(growth(x.a,x.b))}</td><td data-l="Conformidad">${x.conf?(CONF.find(c=>c.id===x.conf)||{}).label:'–'}</td></tr>`)}
+      <tr><td data-l="Integrante"><b>Total</b></td><td data-l="2026" className="n"><b>${fmtM(sa)}</b></td><td data-l="Expectativa 2027" className="n"><b>${fmtM(sb)}</b></td><td data-l="Variación" className="n">${fmtP(growth(sa,sb))}</td><td></td></tr></tbody></table></div>
+      ${PEOPLE.some(p=>txt(st.people[p.id].econ.obs))&&html`<div className="cmp" style=${{marginTop:'14px'}}>${PEOPLE.map(p=>html`<div key=${p.id}><${Who} id=${p.id}/><${Ans} v=${st.people[p.id].econ.obs}/></div>`)}</div>`}</div>`})()
+    :pid?(()=>{const e=st.people[pid].econ;const g=growth(parseNum(e.ing26),parseNum(e.ing27));return html`<div className="card"><h3>Ingresos individuales: ${PN(pid)}</h3>
+      <div className="grid2"><${Field} id="e26" label="Ingresos individuales 2026" hint="Honorarios percibidos en el año, en pesos." err=${bad(e.ing26)}><${Inp} id="e26" num=${true} value=${e.ing26} onChange=${v=>set(['people',pid,'econ','ing26'],v)}/><//>
+      <${Field} id="e27" label="Expectativa de ingresos 2027" hint="Lo que considerás razonable percibir en 2027." err=${bad(e.ing27)}><${Inp} id="e27" num=${true} value=${e.ing27} onChange=${v=>set(['people',pid,'econ','ing27'],v)}/><//></div>
+      ${g!=null&&html`<p>Variación esperada: <b>${fmtP(g)}</b></p>`}
+      <${Field} id="eobs" label="Expectativas económicas individuales"><${Area} id="eobs" rows=${3} value=${e.obs} onChange=${v=>set(['people',pid,'econ','obs'],v)}/><//></div>`})():html`<${NeedMe} go=${go}/>`;
+  return html`<${Sec} title="Evaluación económica" lead="Resultados reales de 2026 frente a las metas de 2027. Los montos se expresan en pesos; los campos admiten formato 1.250.000 o 1250000." aside=${head}>
+    <div className="split">
+      <div className="card"><h3>Datos del estudio</h3><div className="scroll"><table className="tbl stack"><thead><tr><th>Indicador</th><th className="n">2026 real</th><th className="n">2027 meta</th><th className="n">Variación</th></tr></thead><tbody>
+        ${ECON.map(m=>{const v=st.col.econ[m.id];const ea=bad(v.a26),eb=bad(v.e27);return html`<tr key=${m.id}><td data-l="Indicador">${m.label}${(ea||eb)&&html`<p className="err">${ea||eb}</p>`}</td>
+          <td data-l="2026 real" className="n"><input aria-label=${m.label+' 2026'} className="in num" inputMode="decimal" value=${v.a26} onChange=${e=>set(['col','econ',m.id,'a26'],e.target.value)}/></td>
+          <td data-l="2027 meta" className="n"><input aria-label=${m.label+' 2027'} className="in num" inputMode="decimal" value=${v.e27} onChange=${e=>set(['col','econ',m.id,'e27'],e.target.value)}/></td>
+          <td data-l="Variación" className="n">${fmtP(growth(r[m.id].a,r[m.id].b))}</td></tr>`})}
+        <tr><td data-l="Indicador"><b>Rentabilidad</b><br/><span className="note">Ingresos menos gastos comunes</span></td><td data-l="2026 real" className="n">${fmtM(r.rent.a)}</td><td data-l="2027 meta" className="n">${fmtM(r.rent.b)}</td><td data-l="Variación" className="n">${fmtP(growth(r.rent.a,r.rent.b))}</td></tr>
+        <tr><td data-l="Indicador">Margen sobre ingresos</td><td data-l="2026 real" className="n">${r.margen.a==null?'–':fmtN(r.margen.a)+' %'}</td><td data-l="2027 meta" className="n">${r.margen.b==null?'–':fmtN(r.margen.b)+' %'}</td><td></td></tr>
+      </tbody></table></div></div>
+      <div className="card"><h3>2026 frente a 2027</h3><p className="note" style=${{marginBottom:'8px'}}>Cada indicador se escala por separado; el porcentaje indica el crecimiento esperado.</p><${EconRows} r=${r}/></div>
+    </div>
+    <div className="card"><${Field} id="econobs" label="Observaciones sobre la situación económica del estudio"><${Area} id="econobs" rows=${3} value=${st.col.econObs} onChange=${v=>set(['col','econObs'],v)}/><//></div>
+    ${indiv}
+  <//>`}
+
+function TeamCompare({st,pids}){const [show,setShow]=useState({sebastian:true,gian:true,diego:true,prom:false});const an=analytics(st,pids);
+  const series=[...pids.filter(id=>show[id]).map(id=>{const p=PEOPLE.find(x=>x.id===id);return {id,col:p.col,dash:p.dash,values:st.people[id].team}}),
+    ...(show.prom&&pids.length>1?[{id:'prom',col:'var(--mute)',dash:'2 3',values:Object.fromEntries(an.dims.map(d=>[d.t.id,d.avg]))}]:[])];
+  return html`<div className="tc"><div className="card"><div className="row" style=${{justifyContent:'space-between'}}><h3 style=${{margin:0}}>Perspectivas del equipo</h3>
+    <div className="legend noprint">${pids.map(id=>html`<button key=${id} type="button" className=${'chip'+(show[id]?' on':'')} aria-pressed=${show[id]} onClick=${()=>setShow(s=>({...s,[id]:!s[id]}))}><span className="dot" style=${{background:PEOPLE.find(p=>p.id===id).col,marginRight:'6px',outline:'1px solid var(--bg)'}}></span>${PN(id)}</button>`)}
+    ${pids.length>1&&html`<button type="button" className=${'chip'+(show.prom?' on':'')} aria-pressed=${show.prom} onClick=${()=>setShow(s=>({...s,prom:!s.prom}))}>Promedio</button>`}</div></div>
+    <${Radar} series=${series}/></div>
+    <div className="card"><h3>Coincidencias y diferencias</h3>
+      ${pids.length<2?html`<p className="note">La comparación aparece en el modo reunión.</p>`:html`
+      <p className="lab">Coincidencias (diferencia de 1 punto o menos)</p>${an.agreeD.length?html`<ul className="list">${an.agreeD.map(d=>html`<li key=${d.t.id}>${d.t.label}: promedio ${fmtN(d.avg)}</li>`)}</ul>`:html`<p className="none">Sin coincidencias registradas todavía.</p>`}
+      <p className="lab" style=${{marginTop:'12px'}}>Diferencias para conversar (3 puntos o más)</p>${an.diffD.length?html`<ul className="list">${an.diffD.map(d=>html`<li key=${d.t.id}>${d.t.label}: entre ${Math.min(...d.vals.filter(x=>x!=null))} y ${Math.max(...d.vals.filter(x=>x!=null))}</li>`)}</ul>`:html`<p className="none">Sin diferencias marcadas.</p>`}`}
+    </div></div>
+    <div className="card"><div className="scroll"><table className="tbl"><thead><tr><th>Dimensión</th>${pids.map(id=>html`<th key=${id} className="n">${PN(id)}</th>`)}${pids.length>1&&html`<th className="n">Promedio</th><th className="n">Dispersión</th>`}</tr></thead><tbody>
+      ${an.dims.map(d=>html`<tr key=${d.t.id}><td>${d.t.label}</td>${d.vals.map((v,i)=>html`<td key=${i} className="n">${v==null?'–':v}</td>`)}${pids.length>1&&html`<td className="n"><b>${d.avg==null?'–':fmtN(d.avg)}</b></td><td className="n">${d.range==null?'–':d.range}</td>`}</tr>`)}
+    </tbody></table></div></div>`}
+function TeamSec({st,set,me,who,setWho,mode,go}){const pid=mode==='individual'?me:who;
+  const head=mode==='reunion'&&html`<${WhoTabs} who=${who} setWho=${setWho}/>`;const lead='Cada integrante valora del 1 al 10 el funcionamiento colectivo del estudio.';
+  if(mode==='individual'&&!me)return html`<${Sec} title="Evaluación del equipo" lead=${lead}><${NeedMe} go=${go}/><//>`;
+  if(pid==='comparar')return html`<${Sec} title="Evaluación del equipo" lead="Las tres perspectivas superpuestas. El objetivo es identificar coincidencias y diferencias, no comparar personas." aside=${head}>
+    <${TeamCompare} st=${st} pids=${PEOPLE.map(p=>p.id)}/>
+    <div className="card"><p className="q">Comentarios</p><div className="cmp">${PEOPLE.map(p=>html`<div key=${p.id}><${Who} id=${p.id}/><${Ans} v=${st.people[p.id].teamObs}/></div>`)}</div></div><//>`;
+  const p=st.people[pid];
+  return html`<${Sec} title="Evaluación del equipo" lead=${lead} aside=${head}><${Pend} p=${p} pid=${pid} sec="equipo"/>
+    <div className="split"><div className="card">${TEAM.map(t=>html`<${Field} key=${t.id} label=${t.label} req=${true}><${Rating} label=${t.label} value=${p.team[t.id]} onChange=${v=>set(['people',pid,'team',t.id],v)}/><//>`)}</div>
+    <div className="card"><h3>Mi mirada</h3><${Radar} series=${[{id:pid,col:PEOPLE.find(x=>x.id===pid).col,dash:'',values:p.team}]}/></div></div>
+    <div className="card"><${Field} id="tobs" label="Comentarios sobre el funcionamiento del equipo"><${Area} id="tobs" rows=${4} value=${p.teamObs} onChange=${v=>set(['people',pid,'teamObs'],v)}/><//></div><//>`}
+
+function ObjCard({o,open,toggle,upd,del}){const e=objErrors(o);const ne=Object.keys(e).length;const f=k=>'o-'+o.id+'-'+k;
+  return html`<div className="obj"><button type="button" className="objh" aria-expanded=${open} onClick=${toggle}>
+    <div><div className="t">${txt(o.desc)?(o.desc.length>110?o.desc.slice(0,110)+'…':o.desc):'Objetivo sin descripción'}</div>
+      <div className="meta"><span className="tag">${CL(o.cat)}</span><span className="tag">${o.tipo==='individual'?'Individual':'Colectivo'}</span><span className="tag">${o.resp?PN(o.resp):'Sin responsable'}</span>${o.prio&&html`<span className="tag">Prioridad ${o.prio.toLowerCase()}</span>`}${o.fecha&&html`<span className="tag">${fmtD(o.fecha)}</span>`}<span className=${'tag'+(o.estado==='Cumplido'?' st-cumplido':o.estado==='Demorado'?' st-incumplido':'')}>${o.estado}</span>${ne>0&&html`<span className="tag none">Faltan ${ne} datos</span>`}</div></div>
+    <div style=${{width:'5.5em',textAlign:'right'}}><b>${o.av} %</b><${Bar} v=${o.av}/></div></button>
+  ${open&&html`<div className="objb"><div className="grid2" style=${{marginTop:'14px'}}>
+    <div style=${{gridColumn:'1/-1'}}><${Field} id=${f('d')} label="Descripción" req=${true} err=${e.desc}><${Area} id=${f('d')} rows=${2} value=${o.desc} onChange=${v=>upd({desc:v})} ph="Qué se quiere lograr"/><//></div>
+    <${Field} label="Tipo"><div className="seg">${['colectivo','individual'].map(t=>html`<button key=${t} type="button" className=${'sg'+(o.tipo===t?' on st-incumplido':'')} aria-pressed=${o.tipo===t} onClick=${()=>upd({tipo:t})}>${t==='colectivo'?'Colectivo':'Individual'}</button>`)}</div><//>
+    <${Field} id=${f('c')} label="Categoría" req=${true} err=${e.cat} hint=${o.cat?CATS.find(c=>c.id===o.cat).g:''}><${Sel} id=${f('c')} value=${o.cat} onChange=${v=>upd({cat:v})} empty="Elegir" opts=${CATS.map(c=>({id:c.id,l:c.label}))}/><//>
+    <${Field} id=${f('r')} label="Responsable" req=${true} err=${e.resp}><${Sel} id=${f('r')} value=${o.resp} onChange=${v=>upd({resp:v})} empty="Elegir" opts=${[...PEOPLE.map(p=>({id:p.id,l:p.name})),{id:'todos',l:'Los tres integrantes'}]}/><//>
+    <${Field} id=${f('p')} label="Prioridad" req=${true} err=${e.prio}><${Sel} id=${f('p')} value=${o.prio} onChange=${v=>upd({prio:v})} empty="Elegir" opts=${PRIOS.map(x=>({id:x,l:x}))}/><//>
+    <${Field} id=${f('i')} label="Indicador de cumplimiento" req=${true} err=${e.ind}><${Inp} id=${f('i')} value=${o.ind} onChange=${v=>upd({ind:v})} ph="Cómo se mide"/><//>
+    <${Field} id=${f('f')} label="Fecha límite" req=${true} err=${e.fecha} hint=${qOf(o.fecha)?QS[qOf(o.fecha)-1].label:''}><${Inp} id=${f('f')} type="date" value=${o.fecha} onChange=${v=>upd({fecha:v})}/><//>
+    <${Field} id=${f('s')} label="Situación inicial"><${Area} id=${f('s')} rows=${2} value=${o.ini} onChange=${v=>upd({ini:v})} ph="Punto de partida"/><//>
+    <${Field} id=${f('e')} label="Resultado esperado" req=${true} err=${e.esp}><${Area} id=${f('e')} rows=${2} value=${o.esp} onChange=${v=>upd({esp:v})} ph="Meta concreta"/><//>
+    <div style=${{gridColumn:'1/-1'}}><${Field} id=${f('x')} label="Recursos necesarios"><${Area} id=${f('x')} rows=${2} value=${o.rec} onChange=${v=>upd({rec:v})} ph="Tiempo, dinero, herramientas, apoyos"/><//></div>
+    <${Field} id=${f('a')} label=${'Porcentaje de avance: '+o.av+' %'}><input id=${f('a')} type="range" min="0" max="100" step="5" value=${o.av} onChange=${ev=>upd({av:Number(ev.target.value)})} style=${{width:'100%',accentColor:'var(--gold)',minHeight:'44px'}}/><//>
+    <${Field} id=${f('t')} label="Estado de cumplimiento"><${Sel} id=${f('t')} value=${o.estado} onChange=${v=>upd({estado:v,av:v==='Cumplido'?100:o.av})} opts=${ESTADOS.map(x=>({id:x,l:x}))}/><//>
+    <div style=${{gridColumn:'1/-1'}}><p className="lab" style=${{marginBottom:'6px'}}>Verificación SMART</p><div className="smart">${SMART.map(s=>html`<label key=${s.k}><input type="checkbox" checked=${o.smart[s.k]} onChange=${ev=>upd({smart:{...o.smart,[s.k]:ev.target.checked}})}/><span><b>${s.l}.</b> ${s.h}</span></label>`)}</div></div>
+  </div><div className="row" style=${{justifyContent:'flex-end',marginTop:'10px'}}><button type="button" className="btn ghost" onClick=${del}>Eliminar objetivo</button><button type="button" className="btn" onClick=${toggle}>Cerrar</button></div></div>`}</div>`}
+function PlanSec({st,setPlan,mode,me,ask}){const [open,setOpen]=useState(null);const [fc,setFc]=useState('');const [fr,setFr]=useState('');const [nc,setNc]=useState('');
+  const plan=st.plan.filter(o=>!o.deleted);const vis=plan.filter(o=>(!fc||o.cat===fc)&&(!fr||o.resp===fr));
+  const upd=(id,patch)=>setPlan(pl=>pl.map(o=>o.id===id?{...o,...patch,updatedAt:Date.now()}:o));
+  const add=()=>{const o={...emptyObj(uid()),cat:nc,updatedAt:Date.now()};if(mode==='individual'&&me){o.tipo='individual';o.resp=me}setPlan(pl=>[...pl,o]);setOpen(o.id)};
+  const del=o=>ask('Eliminar objetivo','Se eliminará "'+(txt(o.desc)?o.desc.slice(0,80):'Objetivo sin descripción')+'". Esta acción se puede revertir solo importando un archivo anterior.','Eliminar',()=>upd(o.id,{deleted:true}));
+  const groups=[...QS.map(q=>({q,items:vis.filter(o=>qOf(o.fecha)===q.id)})),{q:{id:0,label:'Sin fecha límite en 2027',m:'asignar fecha'},items:vis.filter(o=>!qOf(o.fecha))}];
+  return html`<${Sec} title="Planificación estratégica 2027" lead="Objetivos individuales y colectivos con metodología SMART, organizados por trimestre según su fecha límite. Pueden modificarse durante todo el año.">
+    <div className="card"><h3>Ejes estratégicos</h3><p className="note" style=${{marginBottom:'10px'}}>Cobertura del plan por eje. Las preguntas orientan; los objetivos los define el equipo.</p>
+      <div className="grid2">${CATS.map(c=>{const n=plan.filter(o=>o.cat===c.id).length;return html`<div key=${c.id} style=${{borderTop:'1px solid var(--line)',paddingTop:'8px'}}><div className="row" style=${{justifyContent:'space-between'}}><b>${c.label}</b><span className=${'tag'+(n?' st-cumplido':' none')}>${n?n+(n===1?' objetivo':' objetivos'):'Sin objetivos'}</span></div><p className="note">${c.g}</p></div>`})}</div></div>
+    <div className="card plain"><div className="row">
+      <label className="lab" htmlFor="newcat">Nuevo objetivo</label>
+      <select id="newcat" value=${nc} onChange=${e=>setNc(e.target.value)} style=${{width:'auto'}}><option value="">Categoría a definir</option>${CATS.map(c=>html`<option key=${c.id} value=${c.id}>${c.label}</option>`)}</select>
+      <button type="button" className="btn pri" onClick=${add}>Agregar objetivo</button></div>
+      <div className="row" style=${{marginTop:'12px'}}><label className="note" htmlFor="fcat">Filtrar</label>
+      <select id="fcat" value=${fc} onChange=${e=>setFc(e.target.value)} style=${{width:'auto'}}><option value="">Todas las categorías</option>${CATS.map(c=>html`<option key=${c.id} value=${c.id}>${c.label}</option>`)}</select>
+      <select aria-label="Filtrar por responsable" value=${fr} onChange=${e=>setFr(e.target.value)} style=${{width:'auto'}}><option value="">Todos los responsables</option>${[...PEOPLE.map(p=>({id:p.id,l:p.name})),{id:'todos',l:'Los tres integrantes'}].map(p=>html`<option key=${p.id} value=${p.id}>${p.l}</option>`)}</select></div></div>
+    ${plan.length===0&&html`<div className="notice"><p>Todavía no hay objetivos. Agregá el primero eligiendo una categoría.</p></div>`}
+    ${groups.filter(g=>g.q.id||g.items.length).map(g=>{const a=g.items.filter(o=>o.estado!=='Cancelado');const pr=a.length?avg(a.map(o=>o.av)):0;
+      return html`<div className="qcol" key=${g.q.id}><div className="qhead"><h2>${g.q.label}<span className="note" style=${{fontFamily:'inherit',fontSize:'15px',fontWeight:400}}> · ${g.q.m}</span></h2><span className="note">${g.items.length} ${g.items.length===1?'objetivo':'objetivos'}${g.items.length?' · avance '+Math.round(pr)+' %':''}</span></div>
+      ${g.items.length?g.items.map(o=>html`<${ObjCard} key=${o.id} o=${o} open=${open===o.id} toggle=${()=>setOpen(open===o.id?null:o.id)} upd=${p=>upd(o.id,p)} del=${()=>del(o)}/>`):html`<p className="none">Sin objetivos con vencimiento en este trimestre.</p>`}</div>`})}
+  <//>`}
+
+function CompEdit({p,pid,set}){const P=(...k)=>['people',pid,...k];
+  return html`<${Pend} p=${p} pid=${pid} sec="compromisos"/>
+  <div className="grid2">${COMMIT.map(g=>html`<div className="card" key=${g.id}><h3>${g.label}</h3>${[0,1,2].map(i=>html`<div key=${i} className="field"><label className="lab" htmlFor=${'c-'+g.id+i}>${i+1}.</label><${Area} id=${'c-'+g.id+i} rows=${2} value=${p.comp[g.id][i].t} onChange=${v=>set(P('comp',g.id,i,'t'),v)} ph="Concreto y verificable"/>
+    <div className="row"><label className="note" htmlFor=${'ce-'+g.id+i}>Seguimiento</label><${Sel} id=${'ce-'+g.id+i} value=${p.comp[g.id][i].e} onChange=${v=>set(P('comp',g.id,i,'e'),v)} opts=${CEST.map(c=>({id:c.id,l:c.l}))}/></div></div>`)}</div>`)}</div>
+  <div className="card"><h3>Áreas del derecho que deseo desarrollar</h3><${Chips} label="Áreas del derecho" opts=${AREAS} value=${p.areas} onChange=${v=>set(P('areas'),v)}/>
+    <div style=${{marginTop:'12px'}}><${Field} id="aotra" label="Otras áreas o detalle"><${Inp} id="aotra" value=${p.areasOtra} onChange=${v=>set(P('areasOtra'),v)}/><//></div></div>
+  <div className="card"><h3>Disponibilidad horaria</h3><div className="grid2"><${Field} id="hs" label="Horas semanales disponibles para el estudio" err=${txt(p.horas)&&(isNaN(Number(p.horas.replace(',','.')))||Number(p.horas.replace(',','.'))<0||Number(p.horas.replace(',','.'))>100)?'Ingresá un número de horas entre 0 y 100.':null}><${Inp} id="hs" num=${true} value=${p.horas} onChange=${v=>set(P('horas'),v)}/><//>
+    <${Field} id="fr" label="Franjas horarias y aclaraciones"><${Inp} id="fr" value=${p.franjas} onChange=${v=>set(P('franjas'),v)}/><//></div>
+    <${Field} label="Días disponibles"><${Chips} label="Días disponibles" opts=${DIAS} value=${p.dias} onChange=${v=>set(P('dias'),v)}/><//></div>
+  <div className="card"><${Field} id="rint" label="Responsabilidades internas que asumo"><${Area} id="rint" value=${p.respInt} onChange=${v=>set(P('respInt'),v)}/><//>
+    <div className="grid2"><${Field} id="mper" label="Aspectos personales que necesito mejorar"><${Area} id="mper" value=${p.mejoraPers} onChange=${v=>set(P('mejoraPers'),v)}/><//>
+    <${Field} id="mpro" label="Aspectos profesionales que necesito mejorar"><${Area} id="mpro" value=${p.mejoraProf} onChange=${v=>set(P('mejoraProf'),v)}/><//></div></div>`}
+function CompSec({st,set,me,who,setWho,mode,go}){const pid=mode==='individual'?me:who;const head=mode==='reunion'&&html`<${WhoTabs} who=${who} setWho=${setWho}/>`;
+  const lead='Cada integrante define sus compromisos para 2027. El estado de seguimiento se actualiza en las revisiones trimestrales.';
+  if(mode==='individual'&&!me)return html`<${Sec} title="Compromisos individuales" lead=${lead}><${NeedMe} go=${go}/><//>`;
+  if(pid==='comparar')return html`<${Sec} title="Compromisos individuales" lead="Compromisos de los tres integrantes, con su estado de seguimiento editable." aside=${head}>
+    ${COMMIT.map(g=>html`<div className="card" key=${g.id}><p className="q">${g.label}</p><div className="cmp">${PEOPLE.map(p=>html`<div key=${p.id}><${Who} id=${p.id}/>
+      ${st.people[p.id].comp[g.id].some(c=>txt(c.t))?st.people[p.id].comp[g.id].map((c,i)=>txt(c.t)&&html`<div key=${i} style=${{display:'grid',gap:'4px',marginBottom:'6px'}}><p className="ans">${i+1}. ${c.t}</p><${Sel} value=${c.e} onChange=${v=>set(['people',p.id,'comp',g.id,i,'e'],v)} opts=${CEST.map(x=>({id:x.id,l:x.l}))}/></div>`):html`<p className="none">Sin compromisos cargados</p>`}</div>`)}</div></div>`)}
+    <div className="card"><p className="q">Áreas, disponibilidad y responsabilidades</p><div className="cmp">${PEOPLE.map(p=>{const d=st.people[p.id];return html`<div key=${p.id}><${Who} id=${p.id}/>
+      <span className="note">Áreas del derecho</span><div className="chips">${d.areas.map(a=>html`<span key=${a} className="tag">${a}</span>`)}</div>${txt(d.areasOtra)&&html`<p>${d.areasOtra}</p>`}${!d.areas.length&&!txt(d.areasOtra)&&html`<p className="none">Sin respuesta</p>`}
+      <span className="note">Disponibilidad</span><p>${txt(d.horas)?d.horas+' horas semanales':''}${d.dias.length?' · '+d.dias.join(', '):''}${txt(d.franjas)?' · '+d.franjas:''}${!txt(d.horas)&&!d.dias.length&&!txt(d.franjas)?html`<span className="none">Sin respuesta</span>`:''}</p>
+      <span className="note">Responsabilidades internas</span><${Ans} v=${d.respInt}/>
+      <span className="note">A mejorar (personal)</span><${Ans} v=${d.mejoraPers}/><span className="note">A mejorar (profesional)</span><${Ans} v=${d.mejoraProf}/></div>`})}</div></div><//>`;
+  return html`<${Sec} title="Compromisos individuales" lead=${lead} aside=${head}><${CompEdit} p=${st.people[pid]} pid=${pid} set=${set}/><//>`}
+
+function ReflexSec({st,set,me,who,setWho,mode,go}){const pid=mode==='individual'?me:who;const head=mode==='reunion'&&html`<${WhoTabs} who=${who} setWho=${setWho}/>`;
+  const lead='Preguntas para responder primero en forma individual y luego en conjunto.';
+  if(mode==='individual'&&!me)return html`<${Sec} title="Reflexión estratégica" lead=${lead}><${NeedMe} go=${go}/><//>`;
+  if(pid==='comparar')return html`<${Sec} title="Reflexión estratégica" lead="Las respuestas individuales, una al lado de la otra, y la síntesis que acuerda el equipo." aside=${head}>
+    ${REFLEX.map(r=>html`<div className="card" key=${r.id}><p className="q">${r.q}</p><div className="cmp" style=${{marginBottom:'14px'}}>${PEOPLE.map(p=>html`<div key=${p.id}><${Who} id=${p.id}/><${Ans} v=${st.people[p.id].reflex[r.id]}/></div>`)}</div>
+      <${Field} id=${'cr-'+r.id} label="Respuesta colectiva"><${Area} id=${'cr-'+r.id} rows=${3} value=${st.col.reflex[r.id]} onChange=${v=>set(['col','reflex',r.id],v)} ph="Síntesis acordada por el equipo"/><//></div>`)}<//>`;
+  const p=st.people[pid];
+  return html`<${Sec} title="Reflexión estratégica" lead=${lead} aside=${head}><${Pend} p=${p} pid=${pid} sec="reflexion"/>
+    ${REFLEX.map(r=>html`<div className="card" key=${r.id}><p className="q">${r.q}</p><${Area} id=${'r-'+r.id} rows=${3} value=${p.reflex[r.id]} onChange=${v=>set(['people',pid,'reflex',r.id],v)}/></div>`)}<//>`}
+
+function Dashboard({st,mode,me,go}){const pids=mode==='individual'?(me?[me]:[]):PEOPLE.map(p=>p.id);
+  if(!pids.length)return html`<${Sec} title="Tablero general"><${NeedMe} go=${go}/><//>`;
+  const an=analytics(st,pids);const r=econCalc(st.col);
+  const title=an.cumpl==null?'Tablero general':'Cumplimiento 2026: '+Math.round(an.cumpl)+' %';
+  const qp=QS.map(q=>{const it=an.act.filter(o=>qOf(o.fecha)===q.id);return {q,n:it.length,v:it.length?avg(it.map(o=>o.av)):null}});
+  const asStrong=an.asp.filter(x=>x.val!=null&&x.val>=.75),asWeak=an.asp.filter(x=>x.val!=null&&x.val<=.25);
+  return html`<${Sec} title=${title} lead=${mode==='individual'?'Tu resumen personal. Los resultados de los demás integrantes se ven en el modo reunión.':'Resumen del balance y del avance del plan. Muestra resultados del conjunto; no ordena ni compara a los integrantes entre sí.'}>
+    <div className="kpis">
+      <div className="kpi"><div className="v">${an.cumpl==null?'–':Math.round(an.cumpl)+' %'}</div><div className="l">Cumplimiento de objetivos 2026</div></div>
+      <div className="kpi"><div className="v">${an.sat==null?'–':fmtN(an.sat)}</div><div className="l">Satisfacción promedio del equipo (1 a 10)</div></div>
+      <div className="kpi"><div className="v">${an.avance==null?'–':Math.round(an.avance)+' %'}</div><div className="l">Avance de los objetivos 2027</div></div>
+      <div className="kpi"><div className="v">${an.pend.length}</div><div className="l">Compromisos pendientes</div></div>
+      <div className="kpi"><div className="v">${fmtP(growth(r.rent.a,r.rent.b))}</div><div className="l">Crecimiento de rentabilidad esperado</div></div>
+    </div>
+    <${TeamCompare} st=${st} pids=${pids}/>
+    <div className="grid2">
+      <div className="card"><h3>Fortalezas institucionales</h3><p className="note" style=${{marginBottom:'8px'}}>Dimensiones con promedio de 7,5 o más y aspectos del balance cumplidos.</p>
+        ${an.strong.length||asStrong.length?html`<ul className="list">${an.strong.map(d=>html`<li key=${d.t.id}>${d.t.label} (${fmtN(d.avg)})</li>`)}${asStrong.map(x=>html`<li key=${x.a.id}>${x.a.label}</li>`)}</ul>`:html`<p className="none">Aún no hay datos suficientes.</p>`}</div>
+      <div className="card"><h3>Áreas críticas de mejora</h3><p className="note" style=${{marginBottom:'8px'}}>Dimensiones con promedio menor a 6 y aspectos del balance incumplidos.</p>
+        ${an.weak.length||asWeak.length?html`<ul className="list">${an.weak.map(d=>html`<li key=${d.t.id}>${d.t.label} (${fmtN(d.avg)})</li>`)}${asWeak.map(x=>html`<li key=${x.a.id}>${x.a.label}</li>`)}</ul>`:html`<p className="none">Ninguna por el momento.</p>`}</div>
+    </div>
+    <div className="card"><h3>Balance 2026 por aspecto</h3><div className="scroll"><table className="tbl"><thead><tr><th>Aspecto</th>${pids.map(id=>html`<th key=${id}>${PN(id)}</th>`)}${mode==='reunion'&&html`<th>Consenso</th>`}</tr></thead><tbody>
+      ${an.asp.map(x=>html`<tr key=${x.a.id}><td>${x.a.label}</td>${x.vals.map((v,i)=>html`<td key=${i}><${Tag} s=${v}/></td>`)}${mode==='reunion'&&html`<td><${Tag} s=${x.cons}/></td>`}</tr>`)}</tbody></table></div></div>
+    <div className="grid2">
+      <div className="card"><h3>Avance de los objetivos 2027</h3>${an.act.length?html`<div style=${{display:'grid',gap:'10px'}}>${qp.map(x=>html`<div key=${x.q.id}><div className="row" style=${{justifyContent:'space-between'}}><span>${x.q.label}</span><span className="note">${x.n?Math.round(x.v)+' % · '+x.n+(x.n===1?' objetivo':' objetivos'):'Sin objetivos'}</span></div><${Bar} v=${x.v||0}/></div>`)}</div>
+        <p className="note" style=${{marginTop:'10px'}}>${an.act.filter(o=>o.estado==='Cumplido').length} cumplidos · ${an.act.filter(o=>o.estado==='En curso').length} en curso · ${an.act.filter(o=>o.estado==='Demorado').length} demorados · ${an.act.filter(o=>Object.keys(objErrors(o)).length).length} incompletos</p>`:html`<p className="none">Sin objetivos cargados. <a href="#plan" onClick=${()=>go('plan')}>Ir a la planificación</a></p>`}</div>
+      <div className="card"><h3>Metas económicas</h3><${EconRows} r=${r}/></div>
+    </div>
+    <div className="grid2">
+      <div className="card"><h3>${mode==='individual'?'Mi avance':'Evaluaciones de cada integrante'}</h3><div style=${{display:'grid',gap:'10px'}}>${an.comp.map(c=>{const d=st.people[c.id].ind;return html`<div key=${c.id}><div className="row" style=${{justifyContent:'space-between'}}><${Who} id=${c.id}/><span className="note">${c.done} de ${c.total} respuestas</span></div><${Bar} v=${c.total?c.done/c.total*100:0}/>
+        <p className="note">Satisfacción con 2026: ${d.satR==null?'–':d.satR+'/10'} · Compromiso: ${d.compR==null?'–':d.compR+'/10'}</p></div>`})}</div></div>
+      <div className="card"><h3>Compromisos pendientes</h3>${an.pend.length?html`<ul className="list">${an.pend.slice(0,12).map((c,i)=>html`<li key=${i}><b>${PN(c.pid)}</b> · ${c.g.label}: ${c.t.length>90?c.t.slice(0,90)+'…':c.t}${c.e==='curso'?' (en curso)':''}</li>`)}</ul>${an.pend.length>12&&html`<p className="note">Y ${an.pend.length-12} más en Compromisos individuales.</p>`}`:html`<p className="none">${an.comps.length?'Todos los compromisos cargados están cumplidos.':'Todavía no hay compromisos cargados.'}</p>`}</div>
+    </div>
+  <//>`}
+
+/* ---------- Informe ---------- */
+function Report({st,pids,mode}){const an=analytics(st,pids);const r=econCalc(st.col);const plan=an.plan.slice().sort((a,b)=>(a.fecha||'9').localeCompare(b.fecha||'9'));
+  const T=v=>txt(v)?html`<p>${v}</p>`:html`<p className="muted">Sin completar</p>`;const R=v=>v==null?'–':v+'/10';
+  const resp={};plan.forEach(o=>{const k=o.resp||'';(resp[k]=resp[k]||[]).push(o)});
+  return html`<article className="report" id="report">
+    <div className="rhead"><div><div className="rfirm">Gallo & Asociados – Estudio Jurídico</div><h1>Balance anual 2026 y plan estratégico 2027</h1>
+      <div className="rsub">${mode==='individual'?'Informe individual de '+PN(pids[0]):'Integrantes: Sebastián, Gian y Diego'}</div></div>
+      <div className="rsub">${txt(st.col.lugar)?st.col.lugar:''}${txt(st.col.lugar)&&st.col.fecha?', ':''}${fmtD(st.col.fecha)}</div></div>
+    <h2>1. Balance anual</h2>
+    <div className="rk"><div><b>${an.cumpl==null?'–':Math.round(an.cumpl)+' %'}</b>Cumplimiento 2026</div><div><b>${an.sat==null?'–':fmtN(an.sat)}</b>Satisfacción del equipo</div><div><b>${fmtM(r.rent.a)}</b>Rentabilidad 2026</div><div><b>${fmtM(r.rent.b)}</b>Rentabilidad meta 2027</div></div>
+    <div className="rwrap"><table><thead><tr><th>Aspecto</th>${pids.map(id=>html`<th key=${id}>${PN(id)}</th>`)}${mode==='reunion'&&html`<th>Consenso</th><th>Observaciones acordadas</th>`}</tr></thead><tbody>
+      ${an.asp.map(x=>html`<tr key=${x.a.id}><td>${x.a.label}</td>${x.vals.map((v,i)=>html`<td key=${i}>${SL(v)}</td>`)}${mode==='reunion'&&html`<td>${SL(x.cons)}</td><td>${st.col.balance[x.a.id].obs}</td>`}</tr>`)}</tbody></table></div>
+    <h3>Indicadores económicos</h3><div className="rwrap"><table><thead><tr><th>Indicador</th><th>2026 real</th><th>2027 meta</th><th>Variación</th></tr></thead><tbody>
+      ${[...ECON.map(m=>({l:m.label,u:m.u,a:r[m.id].a,b:r[m.id].b})),{l:'Rentabilidad',u:'$',a:r.rent.a,b:r.rent.b}].map(x=>html`<tr key=${x.l}><td>${x.l}</td><td className="n">${fmtU(x.a,x.u)}</td><td className="n">${fmtU(x.b,x.u)}</td><td className="n">${fmtP(growth(x.a,x.b))}</td></tr>`)}</tbody></table></div>
+    ${txt(st.col.econObs)&&html`<p>${st.col.econObs}</p>`}
+    <h2>2. Principales logros</h2>${mode==='reunion'&&html`<h3>Síntesis colectiva</h3>${T(st.col.logros)}`}
+    ${pids.map(id=>html`<div key=${id}><h3>${PN(id)}</h3>${T(st.people[id].ind.logros)}</div>`)}
+    <h2>3. Objetivos incumplidos</h2>
+    ${an.asp.filter(x=>x.val!=null&&x.val<1).length?html`<ul>${an.asp.filter(x=>x.val!=null&&x.val<1).map(x=>html`<li key=${x.a.id}>${x.a.label}: ${x.cons?SL(x.cons).toLowerCase():'sin consenso registrado'}</li>`)}</ul>`:html`<p className="muted">No se registraron aspectos incumplidos o parciales.</p>`}
+    ${mode==='reunion'&&html`<h3>Síntesis colectiva</h3>${T(st.col.incumplidos)}`}
+    ${pids.map(id=>html`<div key=${id}><h3>Compromisos no cumplidos: ${PN(id)}</h3>${T(st.people[id].ind.incumplidos)}</div>`)}
+    <h2>4. Diagnóstico institucional</h2>
+    <div className="rwrap"><table><thead><tr><th>Dimensión del equipo</th>${pids.map(id=>html`<th key=${id}>${PN(id)}</th>`)}${pids.length>1&&html`<th>Promedio</th><th>Dispersión</th>`}</tr></thead><tbody>
+      ${an.dims.map(d=>html`<tr key=${d.t.id}><td>${d.t.label}</td>${d.vals.map((v,i)=>html`<td key=${i} className="n">${v==null?'–':v}</td>`)}${pids.length>1&&html`<td className="n">${d.avg==null?'–':fmtN(d.avg)}</td><td className="n">${d.range==null?'–':d.range}</td>`}</tr>`)}</tbody></table></div>
+    <p><b>Fortalezas:</b> ${an.strong.length?an.strong.map(d=>d.t.label).join(', '):'sin datos suficientes'}.</p>
+    <p><b>Áreas críticas:</b> ${an.weak.length?an.weak.map(d=>d.t.label).join(', '):'ninguna dimensión con promedio menor a 6'}.</p>
+    ${pids.length>1&&html`<p><b>Diferencias de perspectiva:</b> ${an.diffD.length?an.diffD.map(d=>d.t.label).join(', '):'no se registraron diferencias de 3 puntos o más'}.</p>`}
+    ${mode==='reunion'&&html`<h3>Diagnóstico acordado</h3>${T(st.col.diag)}`}
+    <h2>5. Conclusiones individuales</h2>
+    ${pids.map(id=>{const p=st.people[id];return html`<div key=${id}><h3>${PN(id)}</h3>
+      <p><b>Satisfacción con 2026:</b> ${R(p.ind.satR)} · <b>Compromiso:</b> ${R(p.ind.compR)} · <b>Participación económica:</b> ${p.ind.econConf?(CONF.find(c=>c.id===p.ind.econConf)||{}).label:'–'}</p>
+      <p><b>Rol deseado para 2027:</b> ${txt(p.ind.rol)?p.ind.rol:'sin completar'}</p>
+      <p><b>Responsabilidades que asume:</b> ${[...p.ind.resp,txt(p.respInt)?p.respInt:''].filter(Boolean).join('; ')||'sin completar'}</p>
+      <p><b>Áreas a desarrollar:</b> ${[...p.areas,p.areasOtra].filter(txt).join(', ')||'sin completar'} · <b>Disponibilidad:</b> ${[txt(p.horas)?p.horas+' h semanales':'',p.dias.join(', '),p.franjas].filter(txt).join(' · ')||'sin completar'}</p>
+      ${COMMIT.map(g=>{const it=p.comp[g.id].filter(c=>txt(c.t));return it.length?html`<div key=${g.id}><b>${g.label}</b><ul>${it.map((c,i)=>html`<li key=${i}>${c.t} (${(CEST.find(x=>x.id===c.e)||CEST[0]).l.toLowerCase()})</li>`)}</ul></div>`:null})}</div>`})}
+    ${mode==='reunion'&&html`<h2>6. Acuerdos colectivos</h2>
+    ${st.col.acuerdos.filter(a=>txt(a.t)).length?html`<div className="rwrap"><table><thead><tr><th>Acuerdo</th><th>Responsable</th><th>Plazo</th></tr></thead><tbody>${st.col.acuerdos.filter(a=>txt(a.t)).map(a=>html`<tr key=${a.id}><td>${a.t}</td><td>${a.resp?PN(a.resp):'–'}</td><td>${fmtD(a.plazo)||'–'}</td></tr>`)}</tbody></table></div>`:html`<p className="muted">Sin acuerdos registrados.</p>`}
+    ${REFLEX.filter(x=>txt(st.col.reflex[x.id])).map(x=>html`<div key=${x.id}><h3>${x.q}</h3><p>${st.col.reflex[x.id]}</p></div>`)}
+    ${txt(st.col.conclusiones)&&html`<h3>Conclusiones generales</h3><p>${st.col.conclusiones}</p>`}`}
+    <h2>${mode==='reunion'?'7':'6'}. Plan de acción 2027</h2>
+    ${plan.length?QS.map(q=>{const it=plan.filter(o=>qOf(o.fecha)===q.id);return it.length?html`<div key=${q.id}><h3>${q.label} (${q.m})</h3><div className="rwrap"><table><thead><tr><th>Objetivo</th><th>Categoría</th><th>Responsable</th><th>Indicador</th><th>Resultado esperado</th><th>Fecha límite</th><th>Prioridad</th><th>Avance</th><th>Estado</th></tr></thead><tbody>
+      ${it.map(o=>html`<tr key=${o.id}><td>${o.desc}</td><td>${CL(o.cat)}</td><td>${o.resp?PN(o.resp):'–'}</td><td>${o.ind}</td><td>${o.esp}</td><td>${fmtD(o.fecha)}</td><td>${o.prio||'–'}</td><td className="n">${o.av} %</td><td>${o.estado}</td></tr>`)}</tbody></table></div></div>`:null}):html`<p className="muted">Sin objetivos cargados.</p>`}
+    ${plan.filter(o=>!qOf(o.fecha)).length>0&&html`<p className="muted">${plan.filter(o=>!qOf(o.fecha)).length} objetivos sin fecha límite en 2027 no figuran en el cronograma.</p>`}
+    <h2>${mode==='reunion'?'8':'7'}. Responsables y plazos</h2>
+    ${Object.keys(resp).length?html`<ul>${Object.keys(resp).map(k=>html`<li key=${k}><b>${k?PN(k):'Sin responsable'}:</b> ${resp[k].length} ${resp[k].length===1?'objetivo':'objetivos'}${resp[k].some(o=>o.fecha)?', próximo vencimiento '+fmtD(resp[k].filter(o=>o.fecha).sort((a,b)=>a.fecha.localeCompare(b.fecha))[0].fecha):''}</li>`)}</ul>`:html`<p className="muted">Sin responsables asignados.</p>`}
+    <h2>${mode==='reunion'?'9':'8'}. Revisiones trimestrales</h2>
+    <div className="rwrap"><table><tbody>${QS.map(q=>html`<tr key=${q.id}><td>Revisión del ${q.label.toLowerCase()}</td><td>${fmtD(st.col.rev['t'+q.id])||'A definir'}</td></tr>`)}</tbody></table></div>
+    <h2>${mode==='reunion'?'10':'9'}. Firmas</h2>
+    <p>En conformidad con el balance, los acuerdos y el plan de acción expuestos.</p>
+    <div className="sig">${(mode==='reunion'?PEOPLE.map(p=>p.id):pids).map(id=>html`<div key=${id}>${PN(id)}<small>Firma y aclaración</small></div>`)}</div>
+  </article>`}
+function InformeSec({st,set,setCol,mode,me,go,saveFile,toast}){const pids=mode==='individual'?(me?[me]:[]):PEOPLE.map(p=>p.id);
+  if(!pids.length)return html`<${Sec} title="Informe final"><${NeedMe} go=${go}/><//>`;
+  const acs=st.col.acuerdos;
+  const setAc=(id,patch)=>setCol(c=>({...c,acuerdos:c.acuerdos.map(a=>a.id===id?{...a,...patch}:a)}));
+  const doc=()=>{const el=document.getElementById('report');const css=document.getElementById('rcss').textContent;
+    return '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Informe Gallo & Asociados 2026</title><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet"><style>body{margin:0;background:#fff;padding:24px}@page{margin:18mm}'+css+'</style></head><body>'+(el?el.outerHTML:'')+'</body></html>'};
+  const print=()=>{try{window.print()}catch(e){}toast('Si no se abrió el diálogo de impresión, descargá el informe y abrilo en el navegador para imprimirlo o guardarlo como PDF.')};
+  return html`<${Sec} title="Informe final" lead="Informe consolidado para imprimir, guardar como PDF y firmar." aside=${html`<div className="row noprint"><button type="button" className="btn pri" onClick=${print}>Imprimir o guardar PDF</button><button type="button" className="btn" onClick=${()=>saveFile('informe-gallo-asociados-2026.html',doc())}>Descargar informe</button></div>`}>
+    ${mode==='reunion'?html`<div className="card noprint"><h3>Datos de la reunión</h3><div className="grid2">
+      <${Field} id="lug" label="Lugar"><${Inp} id="lug" value=${st.col.lugar} onChange=${v=>set(['col','lugar'],v)}/><//>
+      <${Field} id="fec" label="Fecha de la reunión"><${Inp} id="fec" type="date" value=${st.col.fecha} onChange=${v=>set(['col','fecha'],v)}/><//></div>
+      <${Field} id="diag" label="Diagnóstico institucional acordado"><${Area} id="diag" rows=${4} value=${st.col.diag} onChange=${v=>set(['col','diag'],v)}/><//>
+      <${Field} id="concl" label="Conclusiones generales"><${Area} id="concl" rows=${3} value=${st.col.conclusiones} onChange=${v=>set(['col','conclusiones'],v)}/><//>
+      <p className="lab" style=${{margin:'8px 0'}}>Acuerdos colectivos</p>
+      ${acs.length===0&&html`<p className="none" style=${{marginBottom:'8px'}}>Sin acuerdos registrados.</p>`}
+      ${acs.map((a,i)=>html`<div key=${a.id} className="card plain" style=${{marginBottom:'10px',padding:'12px'}}><${Field} id=${'ac'+a.id} label=${'Acuerdo '+(i+1)}><${Area} id=${'ac'+a.id} rows=${2} value=${a.t} onChange=${v=>setAc(a.id,{t:v})}/><//>
+        <div className="row"><${Sel} value=${a.resp} onChange=${v=>setAc(a.id,{resp:v})} empty="Responsable" opts=${[...PEOPLE.map(p=>({id:p.id,l:p.name})),{id:'todos',l:'Los tres integrantes'}]}/><input type="date" aria-label="Plazo" className="in" style=${{width:'auto'}} value=${a.plazo} onChange=${e=>setAc(a.id,{plazo:e.target.value})}/>
+        <button type="button" className="btn ghost" onClick=${()=>setCol(c=>({...c,acuerdos:c.acuerdos.filter(x=>x.id!==a.id)}))}>Quitar</button></div></div>`)}
+      <button type="button" className="btn" onClick=${()=>setCol(c=>({...c,acuerdos:[...c.acuerdos,{id:uid(),t:'',resp:'',plazo:'',e:''}]}))}>Agregar acuerdo</button>
+      <p className="lab" style=${{margin:'16px 0 8px'}}>Fechas de revisión trimestral</p>
+      <div className="grid2">${QS.map(q=>html`<${Field} key=${q.id} id=${'rev'+q.id} label=${'Revisión del '+q.label.toLowerCase()}><${Inp} id=${'rev'+q.id} type="date" value=${st.col.rev['t'+q.id]} onChange=${v=>set(['col','rev','t'+q.id],v)}/><//>`)}</div>
+    </div>`:html`<div className="notice noprint"><p>En modo individual el informe incluye solo tu perfil. El informe consolidado, con acuerdos, revisiones y firmas de los tres, se genera en modo reunión.</p></div>`}
+    <div className="scroll"><${Report} st=${st} pids=${pids} mode=${mode}/></div>
+  <//>`}
+
+/* ---------- Datos y archivos ---------- */
+function DatosSec({st,mode,me,saveFile,importText,undo,canUndo,cloud,entregar,traer,publicar,ask,reset,toast}){
+  const fileRef=useRef(null);const [paste,setPaste]=useState('');const [show,setShow]=useState(false);
+  const indiv=me?payloadInd(st,me):null;const all=payloadAll(st);
+  const onFiles=async e=>{const fs=[...e.target.files];e.target.value='';const texts=[];for(const f of fs){try{texts.push({name:f.name,t:await f.text()})}catch(x){toast('No se pudo leer '+f.name)}}importText(texts)};
+  const copy=async t=>{try{await navigator.clipboard.writeText(t);toast('Copiado al portapapeles.')}catch(e){setShow(true);toast('No se pudo copiar automáticamente; seleccioná el texto y copialo.')}};
+  const csv=()=>{const cols=['Trimestre','Objetivo','Tipo','Categoría','Responsable','Indicador','Situación inicial','Resultado esperado','Fecha límite','Prioridad','Recursos','Avance %','Estado'];
+    const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+    const rows=st.plan.filter(o=>!o.deleted).map(o=>[qOf(o.fecha)?'T'+qOf(o.fecha):'',o.desc,o.tipo,CL(o.cat),o.resp?PN(o.resp):'',o.ind,o.ini,o.esp,fmtD(o.fecha),o.prio,o.rec,o.av,o.estado]);
+    return '﻿'+[cols,...rows].map(r=>r.map(q).join(';')).join('\r\n')};
+  return html`<${Sec} title="Datos y archivos" lead="Exportación, importación y consolidación de las evaluaciones. Los archivos JSON permiten completar la evaluación en distintas sesiones y reunir las tres en un mismo equipo.">
+    <div className="grid2">
+      <div className="card"><h3>Exportar</h3>
+        ${mode==='individual'?html`<p style=${{marginBottom:'10px'}}>El archivo individual contiene solo el perfil de ${me?PN(me):'quien completa'}, el plan 2027 y los datos económicos del estudio. No incluye las respuestas de los demás.</p>
+          <button type="button" className="btn gold" disabled=${!me} onClick=${()=>saveFile('evaluacion-2026-'+me+'.json',JSON.stringify(indiv,null,1))}>Exportar mi evaluación</button>`
+        :html`<p style=${{marginBottom:'10px'}}>El archivo consolidado contiene las tres evaluaciones, el consenso, los acuerdos y el plan. Conviene guardarlo después de la reunión y en cada revisión trimestral.</p>
+          <div className="row"><button type="button" className="btn gold" onClick=${()=>saveFile('balance-2026-consolidado.json',JSON.stringify(all,null,1))}>Exportar consolidado</button></div>`}
+        <div className="row" style=${{marginTop:'10px'}}><button type="button" className="btn" onClick=${()=>saveFile('plan-2027.csv',csv())}>Exportar plan 2027 (CSV)</button>
+        <button type="button" className="btn ghost" onClick=${()=>copy(JSON.stringify(mode==='individual'?indiv:all))} disabled=${mode==='individual'&&!me}>Copiar como texto</button></div>
+        ${show&&html`<textarea className="ta" readOnly=${true} rows=${6} style=${{marginTop:'10px'}} value=${JSON.stringify(mode==='individual'?indiv:all)} onFocus=${e=>e.target.select()}></textarea>`}</div>
+      <div className="card"><h3>Importar</h3><p style=${{marginBottom:'10px'}}>Seleccioná uno o varios archivos. Cada perfil se incorpora si es más reciente que el que ya está en este equipo; los objetivos se combinan sin duplicarse.</p>
+        <input ref=${fileRef} type="file" accept=".json,application/json" multiple=${true} style=${{display:'none'}} onChange=${onFiles}/>
+        <div className="row"><button type="button" className="btn pri" onClick=${()=>fileRef.current&&fileRef.current.click()}>Elegir archivos</button>${canUndo&&html`<button type="button" className="btn ghost" onClick=${undo}>Deshacer última importación</button>`}</div>
+        <${Field} id="paste" label="O pegá el texto de un archivo"><textarea id="paste" className="ta" rows=${3} value=${paste} onChange=${e=>setPaste(e.target.value)} placeholder="Contenido JSON"></textarea><//>
+        <button type="button" className="btn" disabled=${!paste.trim()} onClick=${()=>{importText([{name:'texto pegado',t:paste}]);setPaste('')}}>Importar texto</button></div>
+    </div>
+    <div className="card"><h3>Entrega en línea</h3>
+      ${cloud.ready?html`<p style=${{marginBottom:'10px'}}>Alternativa a los archivos cuando los tres usan esta página con su propia cuenta y permiso de colaborador o editor. Lo que se entrega queda visible para quienes abran la página, así que conviene entregar al comenzar la reunión.</p>
+        <div className="row">${mode==='individual'?html`<button type="button" className="btn gold" disabled=${!me} onClick=${entregar}>Entregar mi evaluación</button>`:html`<button type="button" className="btn gold" onClick=${traer}>Traer evaluaciones entregadas</button><button type="button" className="btn" onClick=${publicar}>Publicar consolidado</button>`}</div>
+        <p className="note" style=${{marginTop:'8px'}}>Tu trabajo, además, se guarda en una copia privada de tu cuenta que solo vos ves.</p>`
+      :html`<p className="note">No disponible en esta vista. Usá la exportación e importación de archivos.</p>`}</div>
+    <div className="card plain"><h3>Reiniciar</h3><p style=${{marginBottom:'10px'}}>Borra todo lo cargado en este navegador. Exportá antes un archivo si querés conservarlo.</p>
+      <button type="button" className="btn ghost" onClick=${()=>ask('Borrar todos los datos','Se eliminarán las evaluaciones, el plan y los acuerdos guardados en este navegador. Esta acción no se puede deshacer.','Borrar todo',reset)}>Borrar datos de este navegador</button></div>
+  <//>`}
+function payloadInd(st,pid){return {app:APP,v:1,kind:'individual',person:pid,exportedAt:new Date().toISOString(),people:{[pid]:st.people[pid]},plan:st.plan,econ:{data:st.col.econ,obs:st.col.econObs,updatedAt:st.col.econUpdatedAt}}}
+function payloadAll(st){return {app:APP,v:1,kind:'consolidado',exportedAt:new Date().toISOString(),people:st.people,plan:st.plan,col:st.col}}
+function mergeIn(st,inc){const log=[];let n=st;
+  if(!inc||typeof inc!=='object'||inc.app!==APP)throw new Error('El contenido no corresponde a esta herramienta.');
+  PEOPLE.forEach(p=>{const d=inc.people&&inc.people[p.id];if(!d)return;const nd=normPerson(d,p.id);const cur=n.people[p.id];
+    if(!cur.updatedAt||nd.updatedAt>=cur.updatedAt){n=setIn(n,['people',p.id],nd);log.push('Evaluación de '+p.name+' incorporada.')}
+    else log.push('Se conservó la versión de '+p.name+' que ya estaba en este equipo, porque es más reciente.')});
+  if(Array.isArray(inc.plan)){const m=new Map(n.plan.map(o=>[o.id,o]));let a=0,u=0;inc.plan.forEach(o=>{const no=normObj(o);if(!no.id)return;const c=m.get(no.id);if(!c){m.set(no.id,no);a++}else if(no.updatedAt>c.updatedAt){m.set(no.id,no);u++}});
+    n={...n,plan:[...m.values()]};if(a||u)log.push('Plan 2027: '+a+' objetivos nuevos y '+u+' actualizados.')}
+  const e=inc.kind==='consolidado'?(inc.col?{data:inc.col.econ,obs:inc.col.econObs,updatedAt:inc.col.econUpdatedAt}:null):inc.econ;
+  if(e&&typeof e.updatedAt==='number'&&e.updatedAt>n.col.econUpdatedAt){const c=normCol({econ:e.data,econObs:e.obs});n=setIn(n,['col'],{...n.col,econ:c.econ,econObs:c.econObs,econUpdatedAt:e.updatedAt});log.push('Datos económicos del estudio actualizados.')}
+  if(inc.kind==='consolidado'&&inc.col&&typeof inc.col.updatedAt==='number'&&inc.col.updatedAt>n.col.updatedAt){const c=normCol(inc.col);n={...n,col:{...c,econ:n.col.econ,econObs:n.col.econObs,econUpdatedAt:n.col.econUpdatedAt}};log.push('Consenso, acuerdos y reflexión colectiva actualizados.')}
+  return {st:n,log}}
+
+/* ---------- Aplicación ---------- */
+function App({init}){const [st,setSt]=useState(init.st);const stRef=useRef(st);stRef.current=st;
+  const [route,setRoute]=useState(()=>{const h=location.hash.slice(1);return SECTIONS.some(s=>s.id===h)?h:'inicio'});
+  const [drawer,setDrawer]=useState(false);const [modal,setModal]=useState(null);const [toastMsg,setToastMsg]=useState('');
+  const [saved,setSaved]=useState({local:init.savedAt||0,cloud:0,localOk:true});const [cloud,setCloud]=useState({ready:false});
+  const undoRef=useRef(null);const [canUndo,setCanUndo]=useState(false);const dlRef=useRef(null);const cl=useRef({db:null,uid:null,busy:false,pending:null});
+  const toast=useCallback(m=>{setToastMsg(m);clearTimeout(toast.t);toast.t=setTimeout(()=>setToastMsg(''),5000)},[]);
+  const ask=useCallback((title,body,ok,fn)=>setModal({title,body,actions:[{l:'Cancelar'},{l:ok,pri:true,fn}]}),[]);
+  const go=useCallback(id=>{setRoute(id);setDrawer(false);try{if(location.hash.slice(1)!==id)location.hash=id}catch(e){}window.scrollTo(0,0)},[]);
+  useEffect(()=>{const f=()=>{const h=location.hash.slice(1);if(SECTIONS.some(s=>s.id===h)){setRoute(h);window.scrollTo(0,0)}};window.addEventListener('hashchange',f);return()=>window.removeEventListener('hashchange',f)},[]);
+  useEffect(()=>{try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(()=>stRef.current)}catch(e){}},[]);
+  useEffect(()=>{const f=e=>{if(e.key==='Escape'){setModal(null);setDrawer(false)}};window.addEventListener('keydown',f);return()=>window.removeEventListener('keydown',f)},[]);
+  const set=useCallback((path,v)=>setSt(s=>{let n=setIn(s,path,v);const now=Date.now();
+    if(path[0]==='people')n=setIn(n,['people',path[1],'updatedAt'],now);
+    else if(path[0]==='col')n=setIn(n,['col',String(path[1]).startsWith('econ')?'econUpdatedAt':'updatedAt'],now);return n}),[]);
+  const setUI=useCallback(p=>setSt(s=>({...s,ui:{...s.ui,...p}})),[]);
+  const setPlan=useCallback(f=>setSt(s=>({...s,plan:f(s.plan)})),[]);
+  const setCol=useCallback(f=>setSt(s=>({...s,col:{...f(s.col),updatedAt:Date.now()}})),[]);
+  /* guardado */
+  const cloudSave=useCallback(obj=>{const c=cl.current;if(!c.db||!c.uid)return;c.pending=obj;if(c.busy)return;c.busy=true;
+    (async()=>{while(c.pending){const o=c.pending;c.pending=null;try{await c.db.doc('data/users/'+c.uid+'/workspace').set(o);setSaved(s=>({...s,cloud:Date.now()}))}catch(e){c.db=null;setCloud({ready:false});break}}c.busy=false})()},[]);
+  const first=useRef(true);
+  useEffect(()=>{if(first.current){first.current=false;return}const t=setTimeout(()=>{const savedAt=Date.now();
+      try{localStorage.setItem(LS,JSON.stringify({savedAt,st}));setSaved(s=>({...s,local:savedAt,localOk:true}))}catch(e){setSaved(s=>({...s,localOk:false}))}
+      cloudSave({savedAt,data:JSON.stringify(st)})},800);return()=>clearTimeout(t)},[st,cloudSave]);
+  useEffect(()=>{let dead=false;(async()=>{const C=window.claude;if(!C||!C.use)return;
+    try{const dl=await C.use('downloads');if(!dead)dlRef.current=dl}catch(e){}
+    try{const [db,user]=await Promise.all([C.use('db'),C.use('user')]);if(!db||!user||dead)return;const id=await user.id();if(!id||dead)return;
+      cl.current.db=db;cl.current.uid=id;
+      const snap=await Promise.race([db.doc('data/users/'+id+'/workspace').get(),new Promise((_,rj)=>setTimeout(()=>rj(new Error('timeout')),10000))]);
+      if(dead)return;setCloud({ready:true});
+      if(snap.exists){const d=snap.data();const loc=saved.local||init.savedAt||0;if(d&&typeof d.savedAt==='number'&&d.savedAt>loc&&typeof d.data==='string'){try{setSt(normState(JSON.parse(d.data)));setSaved(s=>({...s,cloud:d.savedAt}));toast('Se cargó la versión más reciente guardada en tu cuenta.')}catch(e){}}}
+    }catch(e){if(!dead)setCloud({ready:!!cl.current.db})}})();return()=>{dead=true}},[]);
+  const showText=(name,data)=>setModal({title:'Guardar '+name,body:html`<div style=${{display:'grid',gap:'10px'}}><p>Si la descarga no comenzó, copiá este contenido y guardalo en un archivo llamado <b>${name}</b>.</p><textarea className="ta" readOnly=${true} rows=${8} value=${data} onFocus=${e=>e.target.select()}></textarea></div>`,actions:[{l:'Copiar',pri:true,keep:true,fn:async()=>{try{await navigator.clipboard.writeText(data);toast('Copiado al portapapeles.')}catch(e){toast('Seleccioná el texto y copialo manualmente.')}}},{l:'Cerrar'}]});
+  const saveFile=useCallback(async(name,data)=>{const dl=dlRef.current;
+    if(dl){try{await dl.save({filename:name,data});toast('Archivo guardado: '+name);return}catch(e){const c=e&&e.code;if(c==='declined'){toast('Descarga cancelada.');return}if(c==='rate_limited'){toast('Hay otra descarga pendiente. Intentá de nuevo en unos segundos.');return}}}
+    try{const type=name.endsWith('.csv')?'text/csv':name.endsWith('.html')?'text/html':'application/json';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove()}catch(e){}
+    showText(name,data)},[toast]);
+  const importText=useCallback(list=>{let n=stRef.current;const log=[];const prev=stRef.current;
+    for(const f of list){try{const r=mergeIn(n,JSON.parse(f.t));n=r.st;log.push(f.name+':',...r.log.map(x=>'  '+x));if(!r.log.length)log.push('  Sin cambios: el contenido ya estaba incorporado.')}catch(e){log.push(f.name+': '+(e instanceof SyntaxError?'el contenido no es un JSON válido.':e.message))}}
+    undoRef.current=prev;setCanUndo(true);setSt({...n,ui:prev.ui});
+    setModal({title:'Resultado de la importación',body:html`<ul className="list">${log.map((l,i)=>html`<li key=${i} style=${{listStyle:l.startsWith('  ')?'circle':'none',marginLeft:l.startsWith('  ')?'12px':0}}>${l.trim()}</li>`)}</ul>`,actions:[{l:'Aceptar',pri:true}]})},[]);
+  const undo=()=>{if(undoRef.current){setSt(undoRef.current);undoRef.current=null;setCanUndo(false);toast('Se deshizo la última importación.')}};
+  const errMsg=e=>e&&e.code==='invalid_argument'?'Tu nivel de acceso a esta página no permite guardar datos compartidos. Pedí permiso de colaborador o usá archivos.':'No se pudo completar la operación. Probá de nuevo o usá archivos.';
+  const entregar=()=>{const me=st.ui.me;if(!me||!cl.current.db)return;const L=checks(st.people[me],me);const miss=L.filter(c=>!c.ok).length;
+    ask('Entregar mi evaluación',(miss?'Quedan '+miss+' respuestas sin completar. ':'')+'Tu evaluación quedará disponible para la reunión colectiva. Podés volver a entregarla si la modificás.','Entregar',async()=>{try{await cl.current.db.doc('entregas/'+me).set({at:Date.now(),data:JSON.stringify(payloadInd(stRef.current,me))});toast('Evaluación entregada.')}catch(e){toast(errMsg(e))}})};
+  const traer=async()=>{if(!cl.current.db)return;const list=[];try{for(const id of [...PEOPLE.map(p=>p.id),'consolidado']){const s=await cl.current.db.doc('entregas/'+id).get();if(s.exists){const d=s.data();if(d&&typeof d.data==='string')list.push({name:id==='consolidado'?'Consolidado publicado':'Entrega de '+PN(id),t:d.data})}}}catch(e){toast(errMsg(e));return}
+    if(!list.length){toast('Todavía no hay evaluaciones entregadas.');return}importText(list)};
+  const publicar=()=>ask('Publicar consolidado','Se publicará el consolidado actual (las tres evaluaciones, el plan y los acuerdos) para que los integrantes puedan traerlo a su equipo.','Publicar',async()=>{try{await cl.current.db.doc('entregas/consolidado').set({at:Date.now(),data:JSON.stringify(payloadAll(stRef.current))});toast('Consolidado publicado.')}catch(e){toast(errMsg(e))}});
+  const reset=()=>{const e=emptyState();e.ui=st.ui;setSt(e);toast('Se borraron los datos.')};
+  const {mode,me,who}=st.ui;const setWho=w=>setUI({who:w});
+  const an=useMemo(()=>analytics(st,mode==='individual'?(me?[me]:[]):PEOPLE.map(p=>p.id)),[st,mode,me]);
+  const myChecks=useMemo(()=>me?checks(st.people[me],me):[],[st,me]);
+  const props={st,set,me,who,setWho,mode,go};
+  let page;
+  switch(route){
+    case 'balance':page=html`<${BalanceSec} ...${props}/>`;break;
+    case 'individual':page=html`<${IndividualSec} ...${props}/>`;break;
+    case 'economia':page=html`<${EconSec} ...${props}/>`;break;
+    case 'equipo':page=html`<${TeamSec} ...${props}/>`;break;
+    case 'plan':page=html`<${PlanSec} st=${st} setPlan=${setPlan} mode=${mode} me=${me} ask=${ask}/>`;break;
+    case 'compromisos':page=html`<${CompSec} ...${props}/>`;break;
+    case 'reflexion':page=html`<${ReflexSec} ...${props}/>`;break;
+    case 'tablero':page=html`<${Dashboard} st=${st} mode=${mode} me=${me} go=${go}/>`;break;
+    case 'informe':page=html`<${InformeSec} st=${st} set=${set} setCol=${setCol} mode=${mode} me=${me} go=${go} saveFile=${saveFile} toast=${toast}/>`;break;
+    case 'datos':page=html`<${DatosSec} st=${st} mode=${mode} me=${me} saveFile=${saveFile} importText=${importText} undo=${undo} canUndo=${canUndo} cloud=${cloud} entregar=${entregar} traer=${traer} publicar=${publicar} ask=${ask} reset=${reset} toast=${toast}/>`;break;
+    default:page=html`<${Inicio} st=${st} setUI=${setUI} ask=${ask} go=${go} an=${an}/>`}
+  const hhmm=t=>t?new Date(t).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}):'';
+  return html`<div className="app">
+    <div className="topbar"><span className="bname">Gallo & Asociados</span><button type="button" aria-expanded=${drawer} aria-controls="side" onClick=${()=>setDrawer(!drawer)}>${drawer?'Cerrar':'Menú'}</button></div>
+    <nav id="side" className=${'side'+(drawer?' open':'')} aria-label="Secciones">
+      <div className="brand"><div className="mono">G&A</div><div><div className="bname">Gallo & Asociados</div><div className="bsub">Estudio Jurídico</div></div></div>
+      <div className="modebox"><b>${mode==='individual'?'Modo individual':'Modo reunión colectiva'}</b>${mode==='individual'?(me?'Perfil de '+PN(me):'Sin perfil elegido'):'Sebastián, Gian y Diego'}</div>
+      <ul className="nav">${SECTIONS.map(s=>{let badge='';if(s.ck&&mode==='individual'&&me){const L=myChecks.filter(c=>c.sec===s.ck);const d=L.filter(c=>c.ok).length;badge=html`<small className=${d===L.length?'ok':''}>${d}/${L.length}</small>`}
+        if(s.id==='plan'&&an.plan.length)badge=html`<small>${an.plan.length}</small>`;
+        return html`<li key=${s.id}><a href=${'#'+s.id} aria-current=${route===s.id?'page':undefined} onClick=${e=>{e.preventDefault();go(s.id)}}><span>${s.label}</span>${badge}</a></li>`})}</ul>
+      <div className="saved">${saved.localOk?(saved.local?'Guardado en este navegador a las '+hhmm(saved.local):'Los cambios se guardan automáticamente'):'Este navegador no permite guardar: exportá un archivo.'}${cloud.ready&&html`<br/>${saved.cloud?'Copia privada en tu cuenta a las '+hhmm(saved.cloud):'Copia privada en tu cuenta activa'}`}</div>
+    </nav>
+    ${drawer&&html`<div className="modal" style=${{background:'rgba(0,0,0,.4)',zIndex:35}} onClick=${()=>setDrawer(false)}></div>`}
+    <main className="main">${page}</main>
+    ${modal&&html`<div className="modal" role="dialog" aria-modal="true" aria-labelledby="mt" onClick=${e=>{if(e.target===e.currentTarget)setModal(null)}}><div><h2 id="mt">${modal.title}</h2>${typeof modal.body==='string'?html`<p>${modal.body}</p>`:modal.body}
+      <div className="row" style=${{justifyContent:'flex-end'}}>${modal.actions.map((a,i)=>html`<button key=${i} type="button" className=${'btn'+(a.pri?' pri':'')} onClick=${()=>{if(!a.keep)setModal(null);a.fn&&a.fn()}}>${a.l}</button>`)}</div></div></div>`}
+    ${toastMsg&&html`<div className="toast" role="status" aria-live="polite">${toastMsg}</div>`}
+  </div>`}
+
+function loadInitial(h){if(h&&typeof h==='object'&&h.people)return {st:normState(h),savedAt:0};
+  try{const raw=localStorage.getItem(LS);if(raw){const o=JSON.parse(raw);return {st:normState(o.st),savedAt:o.savedAt||0}}}catch(e){}
+  return {st:emptyState(),savedAt:0}}
+function start(h){const init=loadInitial(h);ReactDOM.createRoot(document.getElementById('root')).render(html`<${App} init=${init}/>`)}
+const H=window.claude&&window.claude.hot;
+if(H&&H.ready)H.ready(start);else start(H&&H.data?H.data:{});
+}
+</script>
+</body>
+</html>

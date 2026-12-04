@@ -70,6 +70,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 .in,.ta,select{width:100%;font-size:16px;padding:10px 12px;border:1px solid light-dark(#bdbdbd,#444);background:var(--bg);border-radius:2px;min-height:44px}
 .ta{resize:vertical;field-sizing:content;min-height:5.2em;line-height:1.5}
 .in.num{max-width:16em;text-align:right;font-variant-numeric:tabular-nums}
+.rate5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;max-width:560px}
+.rate5 .rb{display:grid;align-content:center;gap:0;min-height:56px;padding:4px 2px}
+.rate5 .rb b{font-size:20px;line-height:1.1}
+.rate5 .rb small{font-size:13px;font-weight:400;white-space:nowrap}
 .rate{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;max-width:520px}
 .rb{min-height:44px;border:1px solid light-dark(#c4c4c4,#444);background:var(--bg);cursor:pointer;font-weight:600;font-variant-numeric:tabular-nums;padding:0}
 .rb.fill{background:var(--goldbg);border-color:var(--gold)}
@@ -206,7 +210,7 @@ const PN=id=>id==='todos'?'Los tres integrantes':((PEOPLE.find(p=>p.id===id)||{}
 const others=id=>PEOPLE.map(p=>p.id).filter(x=>x!==id);
 const ASPECTS=[
 {id:'alcanzados',label:'Objetivos alcanzados',hint:'¿Se lograron los objetivos que el estudio se propuso para 2026?'},
-{id:'incumplidos',label:'Objetivos incumplidos',hint:'¿Los objetivos no alcanzados fueron identificados, analizados y reprogramados?'},
+{id:'incumplidos',label:'Tratamiento de los objetivos incumplidos',hint:'¿Los objetivos que no se alcanzaron fueron identificados, analizados y reprogramados?'},
 {id:'crecimiento',label:'Crecimiento profesional y económico',hint:'Evolución de la práctica, la facturación y el desarrollo de cada integrante.'},
 {id:'clientes',label:'Captación y fidelización de clientes',hint:'Nuevos clientes, continuidad de los actuales y abonos mensuales.'},
 {id:'posicionamiento',label:'Posicionamiento del estudio',hint:'Reconocimiento en la comunidad, en el foro local y entre colegas.'},
@@ -217,9 +221,11 @@ const ASPECTS=[
 {id:'infraestructura',label:'Infraestructura',hint:'Oficina, equipamiento, sistemas y recursos materiales.'},
 {id:'transparencia',label:'Transparencia económica',hint:'Información clara sobre ingresos, gastos y distribución.'},
 {id:'acuerdos',label:'Cumplimiento de los acuerdos internos',hint:'Respeto de lo pactado entre los integrantes.'}];
-const STATUS=[{id:'cumplido',label:'Cumplido',v:1},{id:'parcial',label:'Parcialmente cumplido',v:.5},{id:'incumplido',label:'Incumplido',v:0},{id:'na',label:'No aplicable',v:null}];
-const SL=id=>(STATUS.find(s=>s.id===id)||{}).label||'Sin evaluar';
-const sv=id=>{const s=STATUS.find(x=>x.id===id);return s?s.v:null};
+const SCORE=[{n:1,l:'Muy mal'},{n:2,l:'Mal'},{n:3,l:'Regular'},{n:4,l:'Bien'},{n:5,l:'Muy bien'}];
+const SL=n=>{const s=SCORE.find(x=>x.n===n);return s?s.n+' · '+s.l:'Sin puntuar'};
+const okN=n=>typeof n==='number'&&n>=1&&n<=5?n:null;
+const OLD={cumplido:5,parcial:3,incumplido:1};
+function migBal(b){if(!b||typeof b!=='object')return b;const o={};for(const k of Object.keys(b)){const x=b[k]||{};o[k]={n:okN(x.n)!=null?x.n:(OLD[x.s]||null),obs:x.obs}}return o}
 const TEAM=[
 {id:'confianza',label:'Confianza',s:'Confianza'},{id:'compromiso',label:'Compromiso',s:'Compromiso'},
 {id:'comunicacion',label:'Comunicación',s:'Comunic.'},{id:'responsabilidad',label:'Responsabilidad',s:'Responsab.'},
@@ -305,28 +311,28 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 /* ---------- Modelo de datos (todo comienza vacío) ---------- */
 function emptyPerson(pid){const peers={};others(pid).forEach(o=>peers[o]='');
   return {updatedAt:0,
-  balance:Object.fromEntries(ASPECTS.map(a=>[a.id,{s:'',obs:''}])),
+  balance:Object.fromEntries(ASPECTS.map(a=>[a.id,{n:null,obs:''}])),
   ind:{aporte:'',aporteR:null,logros:'',cumplidos:'',cumplR:null,incumplidos:'',mejor:'',fort:{...peers},nec:{...peers},econConf:'',econR:null,econ:'',resp:[],respTxt:'',aportar:[],aportarTxt:'',rol:'',rolR:null,satR:null,compR:null},
   team:Object.fromEntries(TEAM.map(t=>[t.id,null])),teamObs:'',
   econ:{ing26:'',ing27:'',obs:''},
   comp:Object.fromEntries(COMMIT.map(g=>[g.id,[0,1,2].map(()=>({t:'',e:''}))])),
   areas:[],areasOtra:'',horas:'',dias:[],franjas:'',respInt:'',mejoraPers:'',mejoraProf:'',
   reflex:Object.fromEntries(REFLEX.map(r=>[r.id,'']))}}
-function emptyCol(){return {updatedAt:0,balance:Object.fromEntries(ASPECTS.map(a=>[a.id,{s:'',obs:''}])),logros:'',incumplidos:'',diag:'',conclusiones:'',
+function emptyCol(){return {updatedAt:0,balance:Object.fromEntries(ASPECTS.map(a=>[a.id,{n:null,obs:''}])),logros:'',incumplidos:'',diag:'',conclusiones:'',
   reflex:Object.fromEntries(REFLEX.map(r=>[r.id,''])),rev:{t1:'',t2:'',t3:'',t4:''},lugar:'',fecha:'',
   econ:Object.fromEntries(ECON.map(m=>[m.id,{a26:'',e27:''}])),econObs:'',econUpdatedAt:0}}
 function emptyObj(id){return {id,desc:'',tipo:'colectivo',cat:'',resp:'',ind:'',ini:'',esp:'',fecha:'',prio:'',rec:'',av:0,estado:'No iniciado',smart:{s:false,m:false,a:false,r:false,t:false},updatedAt:0,deleted:false}}
-const normPerson=(v,pid)=>fill(emptyPerson(pid),v);
+const normPerson=(v,pid)=>{const n=fill(emptyPerson(pid),v&&typeof v==='object'?{...v,balance:migBal(v.balance)}:v);ASPECTS.forEach(a=>{n.balance[a.id].n=okN(n.balance[a.id].n)});return n};
 const normObj=o=>{const n=fill(emptyObj(''),o);n.av=clamp(Math.round(n.av||0));if(!ESTADOS.includes(n.estado))n.estado='No iniciado';return n};
 const normAc=a=>fill({id:'',t:'',resp:'',plazo:'',e:''},a);
-function normCol(c){const n=fill(emptyCol(),c);n.acuerdos=(Array.isArray(c&&c.acuerdos)?c.acuerdos:[]).map(normAc).filter(a=>a.id);return n}
+function normCol(c){const n=fill(emptyCol(),c&&typeof c==='object'?{...c,balance:migBal(c.balance)}:c);ASPECTS.forEach(a=>{n.balance[a.id].n=okN(n.balance[a.id].n)});n.acuerdos=(Array.isArray(c&&c.acuerdos)?c.acuerdos:[]).map(normAc).filter(a=>a.id);return n}
 function emptyState(){return {people:Object.fromEntries(PEOPLE.map(p=>[p.id,emptyPerson(p.id)])),plan:[],col:normCol({}),ui:{mode:'individual',me:'',who:'comparar'}}}
 function normState(s){const e=emptyState();if(!s||typeof s!=='object')return e;
   return {people:Object.fromEntries(PEOPLE.map(p=>[p.id,normPerson(s.people&&s.people[p.id],p.id)])),
   plan:(Array.isArray(s.plan)?s.plan:[]).map(normObj).filter(o=>o.id),col:normCol(s.col),ui:fill(e.ui,s.ui)}}
 
 function checks(p,pid){const L=[];const add=(sec,label,ok)=>L.push({sec,label,ok:!!ok});
-  ASPECTS.forEach(a=>add('balance',a.label,p.balance[a.id].s));
+  ASPECTS.forEach(a=>add('balance',a.label,p.balance[a.id].n));
   GEN.forEach(g=>add('individual',g.label,p.ind[g.k]));
   IND.forEach(q=>{
     if(q.type==='text')add('individual',q.q,txt(p.ind[q.id]));
@@ -355,10 +361,10 @@ function objErrors(o){const e={};
   return e}
 
 function analytics(st,pids){
-  const asp=ASPECTS.map(a=>{const vals=pids.map(id=>st.people[id].balance[a.id].s);const cons=st.col.balance[a.id].s;
-    const nums=vals.map(sv).filter(x=>x!=null);const ind=nums.length?avg(nums):null;const val=cons?sv(cons):ind;
-    const rated=vals.filter(Boolean);return {a,vals,cons,val,rated:rated.length,agree:rated.length>=2&&rated.every(x=>x===rated[0])}});
-  const vs=asp.map(x=>x.val).filter(x=>x!=null);const cumpl=vs.length?avg(vs)*100:null;
+  const asp=ASPECTS.map(a=>{const vals=pids.map(id=>st.people[id].balance[a.id].n);const cons=st.col.balance[a.id].n;
+    const nums=vals.filter(x=>x!=null);const ind=nums.length?avg(nums):null;const val=cons!=null?cons:ind;
+    return {a,vals,cons,val,ind,rated:nums.length,agree:nums.length>=2&&Math.max(...nums)-Math.min(...nums)<=1}});
+  const vs=asp.map(x=>x.val).filter(x=>x!=null);const cumpl=vs.length?avg(vs):null;
   const dims=TEAM.map(t=>{const vals=pids.map(id=>st.people[id].team[t.id]);const v=vals.filter(x=>x!=null);
     return {t,vals,avg:v.length?avg(v):null,range:v.length>=2?Math.max(...v)-Math.min(...v):null,n:v.length}});
   const all=dims.flatMap(d=>d.vals.filter(x=>x!=null));const sat=all.length?avg(all):null;
@@ -382,11 +388,12 @@ function Field({label,hint,req,err,children,id}){return html`<div className=${'f
 function Area({id,value,onChange,ph,rows}){return html`<textarea id=${id} className="ta" rows=${rows||3} value=${value||''} placeholder=${ph||'Escribí tu respuesta'} onChange=${e=>onChange(e.target.value)}></textarea>`}
 function Inp({id,value,onChange,ph,num,type}){return html`<input id=${id} type=${type||'text'} inputMode=${num?'decimal':undefined} className=${'in'+(num?' num':'')} value=${value||''} placeholder=${ph||''} onChange=${e=>onChange(e.target.value)}/>`}
 function Rating({value,onChange,label}){return html`<div className="rate" role="radiogroup" aria-label=${label}>${[1,2,3,4,5,6,7,8,9,10].map(n=>html`<button type="button" key=${n} role="radio" aria-checked=${value===n} aria-label=${n+' de 10'} className=${'rb'+(value===n?' on':'')+(value&&n<value?' fill':'')} onClick=${()=>onChange(value===n?null:n)}>${n}</button>`)}</div>`}
-function StatusPick({value,onChange,label}){return html`<div className="seg" role="radiogroup" aria-label=${label}>${STATUS.map(s=>html`<button type="button" key=${s.id} role="radio" aria-checked=${value===s.id} className=${'sg st-'+s.id+(value===s.id?' on':'')} onClick=${()=>onChange(value===s.id?'':s.id)}>${s.label}</button>`)}</div>`}
+function Score({value,onChange,label}){return html`<div className="rate5" role="radiogroup" aria-label=${label}>${SCORE.map(s=>html`<button type="button" key=${s.n} role="radio" aria-checked=${value===s.n} aria-label=${s.n+' de 5, '+s.l} className=${'rb'+(value===s.n?' on':'')+(value&&s.n<value?' fill':'')} onClick=${()=>onChange(value===s.n?null:s.n)}><b>${s.n}</b><small>${s.l}</small></button>`)}</div>`}
 function Chips({opts,value,onChange,label}){const v=value||[];return html`<div className="chips" role="group" aria-label=${label}>${opts.map(o=>{const on=v.includes(o);return html`<button type="button" key=${o} aria-pressed=${on} className=${'chip'+(on?' on':'')} onClick=${()=>onChange(on?v.filter(x=>x!==o):[...v,o])}>${o}</button>`})}</div>`}
 function Sel({id,value,onChange,opts,empty}){return html`<select id=${id} value=${value} onChange=${e=>onChange(e.target.value)}>${empty!=null&&html`<option value="">${empty}</option>`}${opts.map(o=>html`<option key=${o.id} value=${o.id}>${o.l}</option>`)}</select>`}
 function Bar({v}){return html`<div className="bar" role="progressbar" aria-valuenow=${Math.round(v||0)} aria-valuemin="0" aria-valuemax="100"><i style=${{width:clamp(v||0)+'%'}}></i></div>`}
-function Tag({s}){return html`<span className=${'tag '+(s?'st-'+s:'none')}>${SL(s)}</span>`}
+function Tag({s}){return html`<span className=${'tag '+(s==null?'none':s>=4?'st-cumplido':s<=2?'st-incumplido':'st-parcial')}>${SL(s)}</span>`}
+const f5=v=>v==null?'–':fmtN(v)+' de 5';
 function Who({id}){const p=PEOPLE.find(x=>x.id===id);return html`<span className="who"><span className="dot" style=${{background:p?p.col:'var(--mute)'}}></span>${PN(id)}</span>`}
 function Ans({v}){return txt(v)?html`<p className="ans">${v}</p>`:html`<p className="none">Sin respuesta</p>`}
 function Sec({title,lead,aside,children}){return html`<section className="sec"><header className="sh"><div><h1>${title}</h1>${lead&&html`<p className="lead">${lead}</p>`}</div>${aside}</header>${children}</section>`}
@@ -421,7 +428,7 @@ function Inicio({st,setUI,ask,go,an}){const {mode,me}=st.ui;
   const toMode=m=>{if(m===mode)return;if(m==='reunion')ask('Activar el modo reunión','El modo reunión muestra las respuestas de los tres integrantes. Activalo solo en la instancia colectiva, cuando las tres evaluaciones estén cargadas en este equipo.','Activar modo reunión',()=>setUI({mode:'reunion',who:'comparar'}));else setUI({mode:'individual'})};
   const pickMe=id=>{if(id===me)return;if(me)ask('Cambiar de integrante','Vas a dejar de ver el perfil de '+PN(me)+'. Si comparten este equipo, cada integrante debería completar su evaluación en su propio dispositivo o exportar su archivo antes de cambiar.','Cambiar a '+PN(id),()=>setUI({me:id}));else setUI({me:id})};
   const done=an.comp.reduce((s,c)=>s+c.done,0),tot=an.comp.reduce((s,c)=>s+c.total,0);
-  const cons=ASPECTS.filter(a=>st.col.balance[a.id].s).length;
+  const cons=ASPECTS.filter(a=>st.col.balance[a.id].n!=null).length;
   return html`<${Sec} title="Balance 2026 y planificación estratégica 2027" lead="Herramienta de trabajo de Gallo & Asociados para la reunión de cierre de año: reflexionar, evaluar, comparar perspectivas y asumir compromisos concretos. La finalidad es mejorar el funcionamiento colectivo, no establecer quién es mejor.">
   <div className="grid2">
     <div className="card"><h3>Modo de trabajo</h3>
@@ -451,18 +458,18 @@ function Inicio({st,setUI,ask,go,an}){const {mode,me}=st.ui;
 
 function BalanceSec({st,set,me,who,setWho,mode,go}){const pid=mode==='individual'?me:who;
   const head=mode==='reunion'&&html`<${WhoTabs} who=${who} setWho=${setWho}/>`;
-  const lead='Clasificá cada aspecto como cumplido, parcialmente cumplido, incumplido o no aplicable, y explicá el porqué.';
+  const lead='Puntuá del 1 al 5 cómo creés que nos fue en cada aspecto (1 muy mal, 5 muy bien) y explicá el porqué. Si un aspecto no aplica, dejalo sin puntuar.';
   if(mode==='individual'&&!me)return html`<${Sec} title="Balance institucional 2026" lead=${lead}><${NeedMe} go=${go}/><//>`;
   if(pid==='comparar'){const an=analytics(st,PEOPLE.map(p=>p.id));
     return html`<${Sec} title="Balance institucional 2026" lead="Comparación de las tres miradas y registro del consenso alcanzado en la reunión." aside=${head}>
-      <div className="kpis"><div className="kpi"><div className="v">${an.cumpl==null?'–':Math.round(an.cumpl)+' %'}</div><div className="l">Nivel de cumplimiento 2026</div></div>
-      <div className="kpi"><div className="v">${an.asp.filter(x=>x.cons).length} / ${ASPECTS.length}</div><div className="l">Aspectos con consenso</div></div>
+      <div className="kpis"><div className="kpi"><div className="v">${f5(an.cumpl)}</div><div className="l">Puntaje promedio 2026</div></div>
+      <div className="kpi"><div className="v">${an.asp.filter(x=>x.cons!=null).length} / ${ASPECTS.length}</div><div className="l">Aspectos con consenso</div></div>
       <div className="kpi"><div className="v">${an.asp.filter(x=>x.rated>=2&&!x.agree).length}</div><div className="l">Aspectos con miradas distintas</div></div></div>
-      <p className="note">El nivel de cumplimiento usa el consenso donde existe y, en los demás aspectos, el promedio de las evaluaciones individuales (cumplido 100 %, parcial 50 %, incumplido 0 %; no aplicable se excluye).</p>
+      <p className="note">El puntaje promedio usa el puntaje de consenso donde existe y, en los demás aspectos, el promedio de los puntajes individuales. Las miradas se consideran distintas cuando difieren en 2 puntos o más.</p>
       ${an.asp.map(x=>html`<div className="card" key=${x.a.id}>
-        <div className="row" style=${{justifyContent:'space-between',marginBottom:'10px'}}><h3 style=${{margin:0}}>${x.a.label}</h3>${x.rated>=2&&html`<span className="tag">${x.agree?'Coinciden':'Miradas distintas'}</span>`}</div>
-        <div className="cmp" style=${{marginBottom:'14px'}}>${PEOPLE.map((p,i)=>{const b=st.people[p.id].balance[x.a.id];return html`<div key=${p.id}><${Who} id=${p.id}/><span><${Tag} s=${b.s}/></span>${txt(b.obs)&&html`<p className="ans note">${b.obs}</p>`}</div>`})}</div>
-        <${Field} label="Consenso de la reunión"><${StatusPick} label=${'Consenso: '+x.a.label} value=${st.col.balance[x.a.id].s} onChange=${v=>set(['col','balance',x.a.id,'s'],v)}/><//>
+        <div className="row" style=${{justifyContent:'space-between',marginBottom:'10px'}}><h3 style=${{margin:0}}>${x.a.label}</h3><span className="row">${x.ind!=null&&html`<span className="note">Promedio individual ${fmtN(x.ind)}</span>`}${x.rated>=2&&html`<span className="tag">${x.agree?'Coinciden':'Miradas distintas'}</span>`}</span></div>
+        <div className="cmp" style=${{marginBottom:'14px'}}>${PEOPLE.map((p,i)=>{const b=st.people[p.id].balance[x.a.id];return html`<div key=${p.id}><${Who} id=${p.id}/><span><${Tag} s=${b.n}/></span>${txt(b.obs)&&html`<p className="ans note">${b.obs}</p>`}</div>`})}</div>
+        <${Field} label="Puntaje acordado en la reunión"><${Score} label=${'Consenso: '+x.a.label} value=${st.col.balance[x.a.id].n} onChange=${v=>set(['col','balance',x.a.id,'n'],v)}/><//>
         <${Field} label="Observaciones acordadas" id=${'cb-'+x.a.id}><${Area} id=${'cb-'+x.a.id} rows=${2} value=${st.col.balance[x.a.id].obs} onChange=${v=>set(['col','balance',x.a.id,'obs'],v)} ph="Explicación consensuada"/><//>
       </div>`)}
       <div className="grid2"><div className="card"><${Field} label="Principales logros del año (síntesis colectiva)" id="c-logros"><${Area} id="c-logros" rows=${5} value=${st.col.logros} onChange=${v=>set(['col','logros'],v)}/><//></div>
@@ -472,7 +479,7 @@ function BalanceSec({st,set,me,who,setWho,mode,go}){const pid=mode==='individual
   return html`<${Sec} title="Balance institucional 2026" lead=${lead} aside=${head}>
     <${Pend} p=${p} pid=${pid} sec="balance"/>
     ${ASPECTS.map(a=>html`<div className="card" key=${a.id}><h3>${a.label}</h3><p className="hint" style=${{marginBottom:'12px'}}>${a.hint}</p>
-      <${Field} label="Evaluación" req=${true}><${StatusPick} label=${a.label} value=${p.balance[a.id].s} onChange=${v=>set(['people',pid,'balance',a.id,'s'],v)}/><//>
+      <${Field} label="¿Cómo nos fue? (1 a 5)"><${Score} label=${a.label} value=${p.balance[a.id].n} onChange=${v=>set(['people',pid,'balance',a.id,'n'],v)}/><//>
       <${Field} label="Observaciones y explicaciones" id=${'b-'+a.id}><${Area} id=${'b-'+a.id} rows=${2} value=${p.balance[a.id].obs} onChange=${v=>set(['people',pid,'balance',a.id,'obs'],v)}/><//></div>`)}
   <//>`}
 
@@ -654,12 +661,12 @@ function ReflexSec({st,set,me,who,setWho,mode,go}){const pid=mode==='individual'
 function Dashboard({st,mode,me,go}){const pids=mode==='individual'?(me?[me]:[]):PEOPLE.map(p=>p.id);
   if(!pids.length)return html`<${Sec} title="Tablero general"><${NeedMe} go=${go}/><//>`;
   const an=analytics(st,pids);const r=econCalc(st.col);
-  const title=an.cumpl==null?'Tablero general':'Cumplimiento 2026: '+Math.round(an.cumpl)+' %';
+  const title=an.cumpl==null?'Tablero general':'Balance 2026: '+fmtN(an.cumpl)+' de 5';
   const qp=QS.map(q=>{const it=an.act.filter(o=>qOf(o.fecha)===q.id);return {q,n:it.length,v:it.length?avg(it.map(o=>o.av)):null}});
-  const asStrong=an.asp.filter(x=>x.val!=null&&x.val>=.75),asWeak=an.asp.filter(x=>x.val!=null&&x.val<=.25);
+  const asStrong=an.asp.filter(x=>x.val!=null&&x.val>=4),asWeak=an.asp.filter(x=>x.val!=null&&x.val<=2);
   return html`<${Sec} title=${title} lead=${mode==='individual'?'Tu resumen personal. Los resultados de los demás integrantes se ven en el modo reunión.':'Resumen del balance y del avance del plan. Muestra resultados del conjunto; no ordena ni compara a los integrantes entre sí.'}>
     <div className="kpis">
-      <div className="kpi"><div className="v">${an.cumpl==null?'–':Math.round(an.cumpl)+' %'}</div><div className="l">Cumplimiento de objetivos 2026</div></div>
+      <div className="kpi"><div className="v">${f5(an.cumpl)}</div><div className="l">Cómo nos fue en 2026 (promedio)</div></div>
       <div className="kpi"><div className="v">${an.sat==null?'–':fmtN(an.sat)}</div><div className="l">Satisfacción promedio del equipo (1 a 10)</div></div>
       <div className="kpi"><div className="v">${an.avance==null?'–':Math.round(an.avance)+' %'}</div><div className="l">Avance de los objetivos 2027</div></div>
       <div className="kpi"><div className="v">${an.pend.length}</div><div className="l">Compromisos pendientes</div></div>
@@ -667,10 +674,10 @@ function Dashboard({st,mode,me,go}){const pids=mode==='individual'?(me?[me]:[]):
     </div>
     <${TeamCompare} st=${st} pids=${pids}/>
     <div className="grid2">
-      <div className="card"><h3>Fortalezas institucionales</h3><p className="note" style=${{marginBottom:'8px'}}>Dimensiones con promedio de 7,5 o más y aspectos del balance cumplidos.</p>
-        ${an.strong.length||asStrong.length?html`<ul className="list">${an.strong.map(d=>html`<li key=${d.t.id}>${d.t.label} (${fmtN(d.avg)})</li>`)}${asStrong.map(x=>html`<li key=${x.a.id}>${x.a.label}</li>`)}</ul>`:html`<p className="none">Aún no hay datos suficientes.</p>`}</div>
-      <div className="card"><h3>Áreas críticas de mejora</h3><p className="note" style=${{marginBottom:'8px'}}>Dimensiones con promedio menor a 6 y aspectos del balance incumplidos.</p>
-        ${an.weak.length||asWeak.length?html`<ul className="list">${an.weak.map(d=>html`<li key=${d.t.id}>${d.t.label} (${fmtN(d.avg)})</li>`)}${asWeak.map(x=>html`<li key=${x.a.id}>${x.a.label}</li>`)}</ul>`:html`<p className="none">Ninguna por el momento.</p>`}</div>
+      <div className="card"><h3>Fortalezas institucionales</h3><p className="note" style=${{marginBottom:'8px'}}>Dimensiones del equipo con promedio de 7,5 o más y aspectos del balance con 4 o más.</p>
+        ${an.strong.length||asStrong.length?html`<ul className="list">${an.strong.map(d=>html`<li key=${d.t.id}>${d.t.label} (${fmtN(d.avg)})</li>`)}${asStrong.map(x=>html`<li key=${x.a.id}>${x.a.label} (${fmtN(x.val)} de 5)</li>`)}</ul>`:html`<p className="none">Aún no hay datos suficientes.</p>`}</div>
+      <div className="card"><h3>Áreas críticas de mejora</h3><p className="note" style=${{marginBottom:'8px'}}>Dimensiones del equipo con promedio menor a 6 y aspectos del balance con 2 o menos.</p>
+        ${an.weak.length||asWeak.length?html`<ul className="list">${an.weak.map(d=>html`<li key=${d.t.id}>${d.t.label} (${fmtN(d.avg)})</li>`)}${asWeak.map(x=>html`<li key=${x.a.id}>${x.a.label} (${fmtN(x.val)} de 5)</li>`)}</ul>`:html`<p className="none">Ninguna por el momento.</p>`}</div>
     </div>
     <div className="card"><h3>Balance 2026 por aspecto</h3><div className="scroll"><table className="tbl"><thead><tr><th>Aspecto</th>${pids.map(id=>html`<th key=${id}>${PN(id)}</th>`)}${mode==='reunion'&&html`<th>Consenso</th>`}</tr></thead><tbody>
       ${an.asp.map(x=>html`<tr key=${x.a.id}><td>${x.a.label}</td>${x.vals.map((v,i)=>html`<td key=${i}><${Tag} s=${v}/></td>`)}${mode==='reunion'&&html`<td><${Tag} s=${x.cons}/></td>`}</tr>`)}</tbody></table></div></div>
@@ -695,7 +702,7 @@ function Report({st,pids,mode}){const an=analytics(st,pids);const r=econCalc(st.
       <div className="rsub">${mode==='individual'?'Informe individual de '+PN(pids[0]):'Integrantes: Sebastián, Gian y Diego'}</div></div>
       <div className="rsub">${txt(st.col.lugar)?st.col.lugar:''}${txt(st.col.lugar)&&st.col.fecha?', ':''}${fmtD(st.col.fecha)}</div></div>
     <h2>1. Balance anual</h2>
-    <div className="rk"><div><b>${an.cumpl==null?'–':Math.round(an.cumpl)+' %'}</b>Cumplimiento 2026</div><div><b>${an.sat==null?'–':fmtN(an.sat)}</b>Satisfacción del equipo</div><div><b>${fmtM(r.rent.a)}</b>Rentabilidad 2026</div><div><b>${fmtM(r.rent.b)}</b>Rentabilidad meta 2027</div></div>
+    <div className="rk"><div><b>${f5(an.cumpl)}</b>Puntaje promedio 2026</div><div><b>${an.sat==null?'–':fmtN(an.sat)}</b>Satisfacción del equipo</div><div><b>${fmtM(r.rent.a)}</b>Rentabilidad 2026</div><div><b>${fmtM(r.rent.b)}</b>Rentabilidad meta 2027</div></div>
     <div className="rwrap"><table><thead><tr><th>Aspecto</th>${pids.map(id=>html`<th key=${id}>${PN(id)}</th>`)}${mode==='reunion'&&html`<th>Consenso</th><th>Observaciones acordadas</th>`}</tr></thead><tbody>
       ${an.asp.map(x=>html`<tr key=${x.a.id}><td>${x.a.label}</td>${x.vals.map((v,i)=>html`<td key=${i}>${SL(v)}</td>`)}${mode==='reunion'&&html`<td>${SL(x.cons)}</td><td>${st.col.balance[x.a.id].obs}</td>`}</tr>`)}</tbody></table></div>
     <h3>Indicadores económicos</h3><div className="rwrap"><table><thead><tr><th>Indicador</th><th>2026 real</th><th>2027 meta</th><th>Variación</th></tr></thead><tbody>
@@ -704,7 +711,7 @@ function Report({st,pids,mode}){const an=analytics(st,pids);const r=econCalc(st.
     <h2>2. Principales logros</h2>${mode==='reunion'&&html`<h3>Síntesis colectiva</h3>${T(st.col.logros)}`}
     ${pids.map(id=>html`<div key=${id}><h3>${PN(id)}</h3>${T(st.people[id].ind.logros)}</div>`)}
     <h2>3. Objetivos incumplidos</h2>
-    ${an.asp.filter(x=>x.val!=null&&x.val<1).length?html`<ul>${an.asp.filter(x=>x.val!=null&&x.val<1).map(x=>html`<li key=${x.a.id}>${x.a.label}: ${x.cons?SL(x.cons).toLowerCase():'sin consenso registrado'}</li>`)}</ul>`:html`<p className="muted">No se registraron aspectos incumplidos o parciales.</p>`}
+    <p>Aspectos con puntaje de 3 o menos:</p>${an.asp.filter(x=>x.val!=null&&x.val<=3).length?html`<ul>${an.asp.filter(x=>x.val!=null&&x.val<=3).map(x=>html`<li key=${x.a.id}>${x.a.label}: ${fmtN(x.val)} de 5${x.cons!=null?' (consenso)':' (promedio individual)'}</li>`)}</ul>`:html`<p className="muted">Ningún aspecto obtuvo 3 o menos.</p>`}
     ${mode==='reunion'&&html`<h3>Síntesis colectiva</h3>${T(st.col.incumplidos)}`}
     ${pids.map(id=>html`<div key=${id}><h3>Compromisos no cumplidos: ${PN(id)}</h3>${T(st.people[id].ind.incumplidos)}</div>`)}
     <h2>4. Diagnóstico institucional</h2>

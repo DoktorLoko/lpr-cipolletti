@@ -1,0 +1,12 @@
+{
+  "name": "gallo-balance-2026",
+  "private": true,
+  "type": "module",
+  "description": "Balance 2026 y plan estratégico 2027 de Gallo & Asociados, con guardado en Netlify.",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^11.1.12"
+  }
+}

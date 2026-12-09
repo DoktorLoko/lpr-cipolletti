@@ -168,6 +168,12 @@ svg text{paint-order:stroke;stroke:var(--panel);stroke-width:4px;fill:var(--ink)
 @media (max-width:600px){.tbl{font-size:13px}.tbl th,.tbl td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}.pick{grid-template-columns:minmax(0,1fr)}.rb{font-size:14px}}
 @media (prefers-reduced-motion:reduce){.side{transition:none}}
 @media print{.side,.topbar,.noprint,.toast,.modal{display:none!important}.app{display:block}.main{padding:0;max-width:none}body{background:#fff;color:#000}}
+/* ingreso */
+.login{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--panel)}
+.login form{max-width:460px;width:100%;display:grid;gap:16px;background:var(--bg);padding:28px}
+.login h1{font-size:32px}
+.login .lockup{display:flex;gap:14px;align-items:center}
+.login .pick button{font:600 18px "Source Sans 3",system-ui,sans-serif;min-height:52px}
 /* dinámica grupal */
 .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:1px solid var(--line)}
 .steps button{min-height:64px;text-align:left;padding:10px 14px;border:0;border-right:1px solid var(--line);background:var(--bg);cursor:pointer;display:grid;gap:2px}
@@ -941,10 +947,10 @@ function DatosSec({st,setCol,mode,me,saveFile,importText,undo,canUndo,cloud,entr
     </div>
     <${LogoCard} st=${st} setCol=${setCol} toast=${toast}/>
     <div className="card"><h3>Entrega en línea</h3>
-      ${cloud.ready?html`<p style=${{marginBottom:'10px'}}>Alternativa a los archivos cuando los tres usan esta página con su propia cuenta y permiso de colaborador o editor. Lo que se entrega queda visible para quienes abran la página, así que conviene entregar al comenzar la reunión.</p>
+      ${cloud.ready?html`<p style=${{marginBottom:'10px'}}>${cloud.kind==='web'?'Cada integrante entrega su evaluación al servidor del estudio cuando la termina. Lo entregado lo pueden traer los tres socios con su clave; lo no entregado sigue siendo privado.':'Alternativa a los archivos cuando los tres usan esta página con su propia cuenta y permiso de colaborador o editor. Lo que se entrega queda visible para quienes abran la página, así que conviene entregar al comenzar la reunión.'}</p>
         <div className="row">${mode==='individual'?html`<button type="button" className="btn acc" disabled=${!me} onClick=${entregar}>Entregar mi evaluación</button>`:html`<button type="button" className="btn acc" onClick=${traer}>Traer evaluaciones entregadas</button><button type="button" className="btn" onClick=${publicar}>Publicar consolidado</button>`}</div>
-        <p className="note" style=${{marginTop:'8px'}}>Tu trabajo, además, se guarda en una copia privada de tu cuenta que solo vos ves.</p>`
-      :html`<p className="note">No disponible en esta vista. Usá la exportación e importación de archivos.</p>`}</div>
+        <p className="note" style=${{marginTop:'8px'}}>${cloud.kind==='web'?'Mientras trabajás, todo se guarda solo en tu espacio privado del servidor.':'Tu trabajo, además, se guarda en una copia privada de tu cuenta que solo vos ves.'}</p>`
+      :html`<p className="note">${ONWEB?'Ingresá al servidor con tu perfil y clave para entregar o traer evaluaciones. Mientras tanto podés usar archivos.':'No disponible en esta vista. Usá la exportación e importación de archivos.'}</p>`}</div>
     <div className="card plain"><h3>Reiniciar</h3><p style=${{marginBottom:'10px'}}>Borra todo lo cargado en este navegador. Exportá antes un archivo si querés conservarlo.</p>
       <button type="button" className="btn ghost" onClick=${()=>ask('Borrar todos los datos','Se eliminarán las evaluaciones, el plan y los acuerdos guardados en este navegador. Esta acción no se puede deshacer.','Borrar todo',reset)}>Borrar datos de este navegador</button></div>
   <//>`}
@@ -962,12 +968,39 @@ function mergeIn(st,inc){const log=[];let n=st;
   if(inc.kind==='consolidado'&&inc.col&&typeof inc.col.updatedAt==='number'&&inc.col.updatedAt>n.col.updatedAt){const c=normCol(inc.col);n={...n,col:{...c,econ:n.col.econ,econObs:n.col.econObs,econUpdatedAt:n.col.econUpdatedAt}};log.push('Consenso, acuerdos y reflexión colectiva actualizados.')}
   return {st:n,log}}
 
+/* ---------- Almacenamiento remoto ---------- */
+const AUTH='gallo-balance-2026-acceso';
+const ONWEB=!(window.claude&&window.claude.use)&&/^https?:$/.test(location.protocol);
+function srvStore(auth){const h={Authorization:'Basic '+btoa(unescape(encodeURIComponent(auth.pid+':'+auth.key)))};
+  const call=async(path,method,body)=>{const r=await fetch('/api/'+path,{method:method||'GET',headers:body?{...h,'Content-Type':'application/json'}:h,body:body?JSON.stringify(body):undefined,cache:'no-store'});
+    let j=null;try{j=await r.json()}catch(e){}
+    if(!r.ok){const e=new Error((j&&j.error)||'Error '+r.status);e.status=r.status;throw e}return j};
+  return {kind:'web',pid:auth.pid,check:()=>call('yo'),getWs:async()=>(await call('espacio')).doc,setWs:o=>call('espacio','PUT',o),getEnt:async id=>(await call('entregas/'+id)).doc,setEnt:(id,o)=>call('entregas/'+id,'PUT',o)}}
+function claudeStore(db,uid){const g=async p=>{const x=await db.doc(p).get();return x.exists?x.data():null};
+  return {kind:'claude',getWs:()=>g('data/users/'+uid+'/workspace'),setWs:o=>db.doc('data/users/'+uid+'/workspace').set(o),getEnt:id=>g('entregas/'+id),setEnt:(id,o)=>db.doc('entregas/'+id).set(o)}}
+const readAuth=()=>{for(const S of [sessionStorage,localStorage]){try{const a=JSON.parse(S.getItem(AUTH)||'null');if(a&&a.pid&&a.key)return a}catch(e){}}return null};
+const dropAuth=()=>{try{localStorage.removeItem(AUTH);sessionStorage.removeItem(AUTH)}catch(e){}};
+function Login({onDone,onSkip}){const [pid,setPid]=useState('');const [key,setKey]=useState('');const [rem,setRem]=useState(true);const [err,setErr]=useState('');const [busy,setBusy]=useState(false);
+  const go=async e=>{e.preventDefault();if(!pid){setErr('Elegí tu perfil.');return}if(!key){setErr('Escribí tu clave.');return}setBusy(true);setErr('');
+    const a={pid,key};const store=srvStore(a);
+    try{await store.check();try{(rem?localStorage:sessionStorage).setItem(AUTH,JSON.stringify(a))}catch(x){}onDone(store)}
+    catch(x){setErr(x.status===401?'Perfil o clave incorrectos.':x.status===503?(x.message||'El servidor todavía no tiene las claves configuradas.'):'No se pudo conectar con el servidor. Revisá la conexión e intentá de nuevo.')}setBusy(false)};
+  return html`<div className="login"><form className="card" onSubmit=${go} noValidate=${true}>
+    <div className="lockup"><div className="mono" aria-hidden="true">G&A</div><div><div className="bname">Gallo & Asociados</div><div className="bsub">Estudio Jurídico</div></div></div>
+    <h1>Balance 2026 y plan 2027</h1><p className="note">Ingresá con tu perfil y tu clave personal. Tus respuestas se guardan en el servidor del estudio y solo vos las ves hasta que las entregues para la reunión.</p>
+    <div className="field"><span className="lab" id="lp">Perfil</span><div className="pick" role="radiogroup" aria-labelledby="lp">${PEOPLE.map(p=>html`<button key=${p.id} type="button" role="radio" aria-checked=${pid===p.id} aria-pressed=${pid===p.id} className="btn" onClick=${()=>setPid(p.id)}>${p.name}</button>`)}</div></div>
+    <${Field} id="lk" label="Clave"><input id="lk" className="in" type="password" autoComplete="current-password" value=${key} onChange=${e=>setKey(e.target.value)}/><//>
+    <label className="row" style=${{gap:'8px'}}><input type="checkbox" checked=${rem} onChange=${e=>setRem(e.target.checked)} style=${{width:'20px',height:'20px',accentColor:'var(--acc)'}}/>Recordarme en este dispositivo</label>
+    ${err&&html`<p className="err" role="alert">${err}</p>`}
+    <button type="submit" className="btn pri" disabled=${busy}>${busy?'Ingresando…':'Ingresar'}</button>
+    <button type="button" className="btn ghost" onClick=${onSkip}>Usar sin conexión, solo en este navegador</button></form></div>`}
+
 /* ---------- Aplicación ---------- */
 function App({init}){const [st,setSt]=useState(init.st);const stRef=useRef(st);stRef.current=st;
   const [route,setRoute]=useState(()=>{const h=location.hash.slice(1);return SECTIONS.some(s=>s.id===h)?h:'inicio'});
   const [drawer,setDrawer]=useState(false);const [modal,setModal]=useState(null);const [toastMsg,setToastMsg]=useState('');
   const [saved,setSaved]=useState({local:init.savedAt||0,cloud:0,localOk:true});const [cloud,setCloud]=useState({ready:false});
-  const undoRef=useRef(null);const [canUndo,setCanUndo]=useState(false);const dlRef=useRef(null);const cl=useRef({db:null,uid:null,busy:false,pending:null});
+  const undoRef=useRef(null);const [canUndo,setCanUndo]=useState(false);const dlRef=useRef(null);const cl=useRef({store:null,busy:false,pending:null});const [gate,setGate]=useState(ONWEB?(readAuth()?'checking':'login'):'off');
   const toast=useCallback(m=>{setToastMsg(m);clearTimeout(toast.t);toast.t=setTimeout(()=>setToastMsg(''),5000)},[]);
   const ask=useCallback((title,body,ok,fn)=>setModal({title,body,actions:[{l:'Cancelar'},{l:ok,pri:true,fn}]}),[]);
   const go=useCallback(id=>{setRoute(id);setDrawer(false);try{if(location.hash.slice(1)!==id)location.hash=id}catch(e){}window.scrollTo(0,0)},[]);
@@ -981,36 +1014,45 @@ function App({init}){const [st,setSt]=useState(init.st);const stRef=useRef(st);s
   const setPlan=useCallback(f=>setSt(s=>({...s,plan:f(s.plan)})),[]);
   const setCol=useCallback(f=>setSt(s=>({...s,col:{...f(s.col),updatedAt:Date.now()}})),[]);
   /* guardado */
-  const cloudSave=useCallback(obj=>{const c=cl.current;if(!c.db||!c.uid)return;c.pending=obj;if(c.busy)return;c.busy=true;
-    (async()=>{while(c.pending){const o=c.pending;c.pending=null;try{await c.db.doc('data/users/'+c.uid+'/workspace').set(o);setSaved(s=>({...s,cloud:Date.now()}))}catch(e){c.db=null;setCloud({ready:false});break}}c.busy=false})()},[]);
+  const cloudSave=useCallback(obj=>{const c=cl.current;if(!c.store)return Promise.resolve();c.pending=obj;if(c.busy)return c.run;c.busy=true;
+    c.run=(async()=>{while(c.pending&&c.store){const o=c.pending;c.pending=null;try{await c.store.setWs(o);setSaved(s=>({...s,cloud:Date.now(),cloudErr:false}))}
+      catch(e){if(e&&e.status===401){c.store=null;dropAuth();setCloud({ready:false});setGate('login');toast('La sesión venció. Ingresá de nuevo.')}else setSaved(s=>({...s,cloudErr:true}));break}}c.busy=false})();return c.run},[]);
+  const connect=useCallback(async store=>{cl.current.store=store;
+    try{const d=await Promise.race([store.getWs(),new Promise((_,rj)=>setTimeout(()=>rj(new Error('timeout')),10000))]);
+      let loc=init.savedAt||0;try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o&&o.savedAt)loc=Math.max(loc,o.savedAt)}catch(e){}
+      if(d&&typeof d.savedAt==='number'&&d.savedAt>loc&&typeof d.data==='string'){try{setSt(normState(JSON.parse(d.data)));setSaved(s=>({...s,cloud:d.savedAt}));toast(store.kind==='web'?'Se cargó tu última versión guardada en el servidor.':'Se cargó la versión más reciente guardada en tu cuenta.')}catch(e){}}
+      else cloudSave({savedAt:Date.now(),data:JSON.stringify(stRef.current)});
+    }catch(e){}
+    setCloud({ready:true,kind:store.kind,pid:store.pid});if(store.pid)setSt(s=>s.ui.me===store.pid?s:{...s,ui:{...s.ui,me:store.pid}})},[cloudSave]);
   const first=useRef(true);
   useEffect(()=>{if(first.current){first.current=false;return}const t=setTimeout(()=>{const savedAt=Date.now();
       try{localStorage.setItem(LS,JSON.stringify({savedAt,st}));setSaved(s=>({...s,local:savedAt,localOk:true}))}catch(e){setSaved(s=>({...s,localOk:false}))}
       cloudSave({savedAt,data:JSON.stringify(st)})},800);return()=>clearTimeout(t)},[st,cloudSave]);
-  useEffect(()=>{let dead=false;(async()=>{const C=window.claude;if(!C||!C.use)return;
+  useEffect(()=>{let dead=false;(async()=>{
+    if(ONWEB){const a=readAuth();if(!a)return;const store=srvStore(a);
+      try{await store.check();if(dead)return;setGate('off');await connect(store)}catch(e){if(dead)return;if(e.status===401)dropAuth();setGate('login')}return}
+    const C=window.claude;if(!C||!C.use)return;
     try{const dl=await C.use('downloads');if(!dead)dlRef.current=dl}catch(e){}
-    try{const [db,user]=await Promise.all([C.use('db'),C.use('user')]);if(!db||!user||dead)return;const id=await user.id();if(!id||dead)return;
-      cl.current.db=db;cl.current.uid=id;
-      const snap=await Promise.race([db.doc('data/users/'+id+'/workspace').get(),new Promise((_,rj)=>setTimeout(()=>rj(new Error('timeout')),10000))]);
-      if(dead)return;setCloud({ready:true});
-      if(snap.exists){const d=snap.data();const loc=saved.local||init.savedAt||0;if(d&&typeof d.savedAt==='number'&&d.savedAt>loc&&typeof d.data==='string'){try{setSt(normState(JSON.parse(d.data)));setSaved(s=>({...s,cloud:d.savedAt}));toast('Se cargó la versión más reciente guardada en tu cuenta.')}catch(e){}}}
-    }catch(e){if(!dead)setCloud({ready:!!cl.current.db})}})();return()=>{dead=true}},[]);
+    try{const [db,user]=await Promise.all([C.use('db'),C.use('user')]);if(!db||!user||dead)return;const id=await user.id();if(!id||dead)return;await connect(claudeStore(db,id))}catch(e){}})();return()=>{dead=true}},[]);
+  const salir=()=>ask('Salir','Tus respuestas quedan guardadas en el servidor. Al salir se borran de este navegador, para que otra persona que use este equipo no las vea.','Salir',async()=>{
+    try{await cloudSave({savedAt:Date.now(),data:JSON.stringify(stRef.current)})}catch(e){}
+    cl.current.store=null;dropAuth();try{localStorage.removeItem(LS)}catch(e){}first.current=true;setSt(emptyState());setSaved({local:0,cloud:0,localOk:true});setCloud({ready:false});setGate('login')});
   const showText=(name,data)=>setModal({title:'Guardar '+name,body:html`<div style=${{display:'grid',gap:'10px'}}><p>Si la descarga no comenzó, copiá este contenido y guardalo en un archivo llamado <b>${name}</b>.</p><textarea className="ta" readOnly=${true} rows=${8} value=${data} onFocus=${e=>e.target.select()}></textarea></div>`,actions:[{l:'Copiar',pri:true,keep:true,fn:async()=>{try{await navigator.clipboard.writeText(data);toast('Copiado al portapapeles.')}catch(e){toast('Seleccioná el texto y copialo manualmente.')}}},{l:'Cerrar'}]});
   const saveFile=useCallback(async(name,data)=>{const dl=dlRef.current;
     if(dl){try{await dl.save({filename:name,data});toast('Archivo guardado: '+name);return}catch(e){const c=e&&e.code;if(c==='declined'){toast('Descarga cancelada.');return}if(c==='rate_limited'){toast('Hay otra descarga pendiente. Intentá de nuevo en unos segundos.');return}}}
-    try{const type=name.endsWith('.csv')?'text/csv':name.endsWith('.html')?'text/html':'application/json';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove()}catch(e){}
+    try{const type=name.endsWith('.csv')?'text/csv':name.endsWith('.html')?'text/html':'application/json';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();if(ONWEB){toast('Archivo descargado: '+name);return}}catch(e){}
     showText(name,data)},[toast]);
   const importText=useCallback(list=>{let n=stRef.current;const log=[];const prev=stRef.current;
     for(const f of list){try{const r=mergeIn(n,JSON.parse(f.t));n=r.st;log.push(f.name+':',...r.log.map(x=>'  '+x));if(!r.log.length)log.push('  Sin cambios: el contenido ya estaba incorporado.')}catch(e){log.push(f.name+': '+(e instanceof SyntaxError?'el contenido no es un JSON válido.':e.message))}}
     undoRef.current=prev;setCanUndo(true);setSt({...n,ui:prev.ui});
     setModal({title:'Resultado de la importación',body:html`<ul className="list">${log.map((l,i)=>html`<li key=${i} style=${{listStyle:l.startsWith('  ')?'circle':'none',marginLeft:l.startsWith('  ')?'12px':0}}>${l.trim()}</li>`)}</ul>`,actions:[{l:'Aceptar',pri:true}]})},[]);
   const undo=()=>{if(undoRef.current){setSt(undoRef.current);undoRef.current=null;setCanUndo(false);toast('Se deshizo la última importación.')}};
-  const errMsg=e=>e&&e.code==='invalid_argument'?'Tu nivel de acceso a esta página no permite guardar datos compartidos. Pedí permiso de colaborador o usá archivos.':'No se pudo completar la operación. Probá de nuevo o usá archivos.';
-  const entregar=()=>{const me=st.ui.me;if(!me||!cl.current.db)return;const L=checks(st.people[me],me);const miss=L.filter(c=>!c.ok).length;
-    ask('Entregar mi evaluación',(miss?'Quedan '+miss+' respuestas sin completar. ':'')+'Tu evaluación quedará disponible para la reunión colectiva. Podés volver a entregarla si la modificás.','Entregar',async()=>{try{await cl.current.db.doc('entregas/'+me).set({at:Date.now(),data:JSON.stringify(payloadInd(stRef.current,me))});toast('Evaluación entregada.')}catch(e){toast(errMsg(e))}})};
-  const traer=async()=>{if(!cl.current.db)return;const list=[];try{for(const id of [...PEOPLE.map(p=>p.id),'consolidado']){const s=await cl.current.db.doc('entregas/'+id).get();if(s.exists){const d=s.data();if(d&&typeof d.data==='string')list.push({name:id==='consolidado'?'Consolidado publicado':'Entrega de '+PN(id),t:d.data})}}}catch(e){toast(errMsg(e));return}
+  const errMsg=e=>e&&e.status===403?'No tenés permiso para esa entrega.':e&&e.status===413?'El contenido es demasiado grande para guardarlo en el servidor.':e&&e.code==='invalid_argument'?'Tu nivel de acceso a esta página no permite guardar datos compartidos. Pedí permiso de colaborador o usá archivos.':'No se pudo completar la operación. Probá de nuevo o usá archivos.';
+  const entregar=()=>{const me=st.ui.me;if(!me||!cl.current.store)return;if(cl.current.store.pid&&cl.current.store.pid!==me){toast('Solo podés entregar la evaluación de tu propio perfil.');return}const L=checks(st.people[me],me);const miss=L.filter(c=>!c.ok).length;
+    ask('Entregar mi evaluación',(miss?'Quedan '+miss+' respuestas sin completar. ':'')+'Tu evaluación quedará disponible para la reunión colectiva. Podés volver a entregarla si la modificás.','Entregar',async()=>{try{await cl.current.store.setEnt(me,{at:Date.now(),data:JSON.stringify(payloadInd(stRef.current,me))});toast('Evaluación entregada.')}catch(e){toast(errMsg(e))}})};
+  const traer=async()=>{if(!cl.current.store)return;const list=[];try{for(const id of [...PEOPLE.map(p=>p.id),'consolidado']){const d=await cl.current.store.getEnt(id);if(d){if(typeof d.data==='string')list.push({name:id==='consolidado'?'Consolidado publicado':'Entrega de '+PN(id),t:d.data})}}}catch(e){toast(errMsg(e));return}
     if(!list.length){toast('Todavía no hay evaluaciones entregadas.');return}importText(list)};
-  const publicar=()=>ask('Publicar consolidado','Se publicará el consolidado actual (las tres evaluaciones, el plan y los acuerdos) para que los integrantes puedan traerlo a su equipo.','Publicar',async()=>{try{await cl.current.db.doc('entregas/consolidado').set({at:Date.now(),data:JSON.stringify(payloadAll(stRef.current))});toast('Consolidado publicado.')}catch(e){toast(errMsg(e))}});
+  const publicar=()=>ask('Publicar consolidado','Se publicará el consolidado actual (las tres evaluaciones, el plan y los acuerdos) para que los integrantes puedan traerlo a su equipo.','Publicar',async()=>{try{await cl.current.store.setEnt('consolidado',{at:Date.now(),data:JSON.stringify(payloadAll(stRef.current))});toast('Consolidado publicado.')}catch(e){toast(errMsg(e))}});
   const reset=()=>{const e=emptyState();e.ui=st.ui;setSt(e);toast('Se borraron los datos.')};
   const {mode,me,who}=st.ui;const setWho=w=>setUI({who:w});
   const an=useMemo(()=>analytics(st,mode==='individual'?(me?[me]:[]):PEOPLE.map(p=>p.id)),[st,mode,me]);
@@ -1030,6 +1072,8 @@ function App({init}){const [st,setSt]=useState(init.st);const stRef=useRef(st);s
     case 'datos':page=html`<${DatosSec} st=${st} setCol=${setCol} mode=${mode} me=${me} saveFile=${saveFile} importText=${importText} undo=${undo} canUndo=${canUndo} cloud=${cloud} entregar=${entregar} traer=${traer} publicar=${publicar} ask=${ask} reset=${reset} toast=${toast}/>`;break;
     default:page=html`<${Inicio} st=${st} setUI=${setUI} ask=${ask} go=${go} an=${an}/>`}
   const hhmm=t=>t?new Date(t).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}):'';
+  if(gate==='checking')return html`<div className="login"><p className="note">Conectando con el servidor del estudio…</p></div>`;
+  if(gate==='login')return html`<${Login} onDone=${store=>{setGate('off');connect(store)}} onSkip=${()=>setGate('off')}/>`;
   return html`<div className="app">
     <div className="topbar"><span className="tl">${st.col.logo&&html`<img src=${st.col.logo} alt=""/>`}<span className="bname">Gallo & Asociados</span></span><button type="button" aria-expanded=${drawer} aria-controls="side" onClick=${()=>setDrawer(!drawer)}>${drawer?'Cerrar':'Menú'}</button></div>
     <nav id="side" className=${'side'+(drawer?' open':'')} aria-label="Secciones">
@@ -1038,7 +1082,10 @@ function App({init}){const [st,setSt]=useState(init.st);const stRef=useRef(st);s
       <ul className="nav">${SECTIONS.map(s=>{let badge='';if(s.ck&&mode==='individual'&&me){const L=myChecks.filter(c=>c.sec===s.ck);const d=L.filter(c=>c.ok).length;badge=html`<small className=${d===L.length?'ok':''}>${d}/${L.length}</small>`}
         if(s.id==='plan'&&an.plan.length)badge=html`<small>${an.plan.length}</small>`;
         return html`<li key=${s.id}><a href=${'#'+s.id} aria-current=${route===s.id?'page':undefined} onClick=${e=>{e.preventDefault();go(s.id)}}><span>${s.label}</span>${badge}</a></li>`})}</ul>
-      <div className="saved">${saved.localOk?(saved.local?'Guardado en este navegador a las '+hhmm(saved.local):'Los cambios se guardan automáticamente'):'Este navegador no permite guardar: exportá un archivo.'}${cloud.ready&&html`<br/>${saved.cloud?'Copia privada en tu cuenta a las '+hhmm(saved.cloud):'Copia privada en tu cuenta activa'}`}</div>
+      <div className="saved">${saved.localOk?(saved.local?'Guardado en este navegador a las '+hhmm(saved.local):'Los cambios se guardan automáticamente'):'Este navegador no permite guardar: exportá un archivo.'}
+        ${cloud.ready&&cloud.kind==='web'&&html`<br/>${saved.cloudErr?'Sin conexión con el servidor: se reintenta al próximo cambio.':saved.cloud?'Guardado en el servidor a las '+hhmm(saved.cloud):'Conectado al servidor'}<div className="row" style=${{marginTop:'8px',justifyContent:'space-between'}}><span>Sesión de <b>${PN(cloud.pid)}</b></span><button type="button" className="btn ghost" style=${{minHeight:'36px',padding:'4px 10px'}} onClick=${salir}>Salir</button></div>`}
+        ${cloud.ready&&cloud.kind!=='web'&&html`<br/>${saved.cloud?'Copia privada en tu cuenta a las '+hhmm(saved.cloud):'Copia privada en tu cuenta activa'}`}
+        ${ONWEB&&!cloud.ready&&html`<div style=${{marginTop:'8px'}}><button type="button" className="btn ghost" style=${{minHeight:'36px',padding:'4px 10px'}} onClick=${()=>setGate('login')}>Ingresar al servidor</button></div>`}</div>
     </nav>
     ${drawer&&html`<div className="modal" style=${{background:'rgba(20,28,40,.25)',zIndex:35}} onClick=${()=>setDrawer(false)}></div>`}
     <main className="main">${page}</main>
